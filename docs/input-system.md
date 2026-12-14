@@ -48,6 +48,13 @@ hand in `config.json` in your PocketTracker folder; the app writes a starter cop
 then never touches the file again. See **[the manual, section 27](manual-en.md#27-configuration-file-configjson)**
 for the schema, the key-name spellings and the 8BitDo/XInput case that makes A and B swap.
 
+### CONTROLS = M8
+
+**SETTINGS → CONTROLS = M8** keeps every job above and gives it to the Dirtywave M8's buttons instead:
+EDIT is A, OPTION is B, SHIFT moves between screens and holds the clipboard, PLAY is START, HELP is
+SELECT. The ten virtual buttons keep their slots (`ui/m8_mapper.h` maps the M8's gestures onto the same
+handlers), so the table here still describes what each gesture does. See **[M8 Controls](m8-layout.md)**.
+
 ---
 
 ## Design Philosophy

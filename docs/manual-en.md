@@ -446,6 +446,16 @@ tracks go on feeding it. Soloing a track leaves the returns as they are.
 | START on SAMPLE EDITOR | Preview edited sample |
 | START on SONG in LIVE mode | Queue the chain under the cursor ([LIVE Mode](#live-mode)) |
 
+### 5.9 M8 Controls
+
+Coming from a Dirtywave M8? **SETTINGS → CONTROLS = M8** plays PocketTracker with the M8's buttons:
+**EDIT** (A), **OPTION** (B), **SHIFT** (screens and clipboard), **PLAY** (START) and **HELP**
+(SELECT). The tools stay PocketTracker's; only the buttons that reach them change — SHIFT + D-pad
+moves between screens, SHIFT + OPTION selects, OPTION + SHIFT mutes, EDIT + OPTION deletes. The
+keyboard follows m8c (arrows, X, Z, Left Shift, Space, plus H for help), the touch screen shows the
+M8's block, and the help pages and hints name the M8 buttons. The whole table, the defaults and the
+`config.json` section are in **[M8 Controls](m8-layout.md)**.
+
 ---
 
 ## 6. Song Structure
@@ -1753,6 +1763,7 @@ All value rows are edited with **A + D-pad**. A single **A** press is reserved f
 | SCALING | INT / BILINEAR | Screen scaling algorithm. INT = crisp pixel-perfect integer scaling. BILINEAR = smooth subpixel scaling. |
 | AUDIO OUT | SYSTEM / an ASIO driver | **Windows only.** Where the sound goes. **SYSTEM** plays through Windows' own output. Picking an installed ASIO driver (your audio interface's, or ASIO4ALL) plays straight to it, with much less delay between a press and the sound. The switch happens at once; the buffer size is set in the driver's own control panel. A driver usually takes the interface for itself, so other programs may go quiet on it while PocketTracker plays. If the driver cannot be opened — another program holds it, or the interface is unplugged — the app keeps playing through the previous output and says why. Unplugged while playing, it moves to **SYSTEM** (AUDIO OUT LOST) and goes back to the interface when it is plugged in again. |
 | BTN SOUND | ON / OFF (+ VOL) | Play a click sound on button press. The **VOL** sub-column to its right sets click volume (`00`–`FF`). |
+| CONTROLS | PT / M8 | Which buttons make the gestures. **PT** is PocketTracker's own (A, B, L, R, SELECT, START). **M8** is the Dirtywave M8's (EDIT, OPTION, SHIFT, PLAY, plus HELP): the keyboard, the controller, the touch buttons and the help all switch to it once you let go of every button — see §5.9 and [M8 Controls](m8-layout.md). |
 | BTN VIBRO | ON / OFF (+ POW) | Haptic feedback on button press (where supported). The **POW** sub-column to its right sets vibration intensity (`00`–`FF`). |
 | METRONOME | ON / OFF (+ VOL) | A click on every beat — one per four phrase steps — for as long as the song is playing, with an accent on the first beat of each bar. The **VOL** sub-column sets how loud it is (`00`–`FF`). You hear it while you work; it is never written into an exported WAV. |
 | KB INSERT | BEFORE / AFTER | Where the QWERTY keyboard inserts characters in name fields. The key left of SPACE, or L+UP / L+DOWN, switches it between capitals and small letters. |
@@ -3183,6 +3194,22 @@ SETTINGS screen is set to NINTENDO, `y` still means the button printed Y. The st
 > `A` `B` `X` `Y` `L1` `L2` `R1` `R2` `SELECT` `START` `MENU`, and `L` / `R` for both shoulders on a
 > side. For the shoulders on X and Y: `"L": ["X"], "R": ["Y"]`. A file from an older version that
 > lists them under `keyboard`, with names like `"Left Shift"`, still works.
+
+### M8 controls
+
+The bindings used while **SETTINGS → CONTROLS = M8** have a section of their own, `"m8"`, so neither
+map is lost when you switch. It takes `keyboard` and `gamepad` objects by the M8 names (`EDIT`,
+`OPTION`, `SHIFT`, `PLAY`, `HELP`, `EXTRA` and the four `DPAD_` names), with the same rules as above,
+and `"extra"`: what the spare button (a pad's R) does — `NONE`, `UNDO`, `TOGGLE_FX` or `AUDITION`.
+
+```json
+"m8": {
+  "gamepad": { "SHIFT": ["y", "back"], "PLAY": ["x", "start"], "EXTRA": ["rightshoulder"] },
+  "extra": "UNDO"
+}
+```
+
+The defaults and every gesture are in **[M8 Controls](m8-layout.md)**.
 
 ### Key repeat
 
