@@ -316,8 +316,10 @@ void QwertyKeyboardOverlay::draw(Canvas& c, const QwertyKeyboardState& s, const 
     constexpr int AGAP   = 10;
     const int     ABTNW  = (INNERW - AGAP) / 2;
 
-    // The word in the set case, the button that also does it in capitals.
-    const std::string labels[QWERTY_ACTION_COLS] = {c.cased("ABORT") + "(SEL)", c.cased("APPLY") + "(START)"};
+    // The word in the set case, the button that also does it in capitals — the M8's under CONTROLS = M8.
+    const bool        m8 = c.m8_keys();
+    const std::string labels[QWERTY_ACTION_COLS] = {c.cased("ABORT") + (m8 ? "(HELP)" : "(SEL)"),
+                                                    c.cased("APPLY") + (m8 ? "(PLAY)" : "(START)")};
     for (int col = 0; col < QWERTY_ACTION_COLS; ++col) {
         const int  btnX   = INNERX + col * (ABTNW + AGAP);
         const bool cursor = (s.keyCursorRow == actionRow && s.keyCursorCol == col);
