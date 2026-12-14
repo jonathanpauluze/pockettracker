@@ -351,12 +351,13 @@ inline BoxRects right_rects_m8(int available_width, int available_height) {
     return box;
 }
 
-// PORTRAIT2's four rows of four slots: HELP top left, the M8 block top right, the cross below it.
+// PORTRAIT2's four rows of four slots, PT's grid with the M8's buttons: OPTION and EDIT where B and A
+// are, SHIFT and PLAY where SELECT and START are, HELP top left.
 //
-//   Row 0:  [HELP][    ][OPT ][EDIT]
-//   Row 1:  [    ][ ↑  ][SHFT][PLAY]
-//   Row 2:  [ ←  ][    ][ →  ][    ]
-//   Row 3:  [    ][ ↓  ][    ][    ]
+//   Row 0:  [HELP][    ][    ][    ]
+//   Row 1:  [    ][ ↑  ][OPT ][EDIT]
+//   Row 2:  [ ←  ][ ↓  ][ →  ][    ]
+//   Row 3:  [    ][SHFT][PLAY][    ]
 inline BoxRects portrait2_rects_m8(int available_width, int available_height) {
     const Portrait2 m = portrait2(available_width, available_height, 1.0f);
     const int pad    = static_cast<int>(std::floor(m.x * 1.5f + 0.5f));
@@ -370,14 +371,14 @@ inline BoxRects portrait2_rects_m8(int available_width, int available_height) {
         box.r[box.count++] = {b, pad + x4[col], pad + row * cell_h, w4[col], cell_h};
     };
     push(Button::SELECT,     0, 0);   // HELP
-    push(Button::B,          2, 0);   // OPTION
-    push(Button::A,          3, 0);   // EDIT
     push(Button::DPAD_UP,    1, 1);
-    push(Button::L_SHIFT,    2, 1);   // SHIFT
-    push(Button::START,      3, 1);   // PLAY
+    push(Button::B,          2, 1);   // OPTION
+    push(Button::A,          3, 1);   // EDIT
     push(Button::DPAD_LEFT,  0, 2);
+    push(Button::DPAD_DOWN,  1, 2);
     push(Button::DPAD_RIGHT, 2, 2);
-    push(Button::DPAD_DOWN,  1, 3);
+    push(Button::L_SHIFT,    1, 3);   // SHIFT
+    push(Button::START,      2, 3);   // PLAY
     return box;
 }
 

@@ -62,8 +62,9 @@ is OPTION.
 ### Touch screen
 
 The L and R buttons go away. The right side holds the M8's block, OPTION and EDIT over SHIFT and
-PLAY. The left side holds the D-pad with HELP below it. In portrait, HELP sits top left, the block top
-right and the D-pad below it.
+PLAY. The left side holds the D-pad with HELP below it. In portrait the grid is PocketTracker's own,
+with the M8's buttons in it: OPTION and EDIT beside the D-pad's ↑, SHIFT and PLAY below the D-pad,
+and HELP top left.
 
 ---
 
