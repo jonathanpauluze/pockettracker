@@ -319,6 +319,7 @@ enum class HelpTopic {
     INST_FM_ENV,
     THEME_TONE,
     THEME_MTR_BORDER,
+    SET_CONTROLS,
 
     COUNT
 };

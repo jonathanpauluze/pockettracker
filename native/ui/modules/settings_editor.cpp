@@ -52,6 +52,7 @@ struct TableRow {
 constexpr TableRow ROWS[] = {
     {SettingsRow::SCALING,   "SCALING",   flag(&V::scalingBilinear, "BILINEAR", "INT"), nullptr, NO_CELL},
     {SettingsRow::BTN_SOUND, "BTN SOUND", flag(&V::buttonSoundEnabled), "VOL", byte(&V::buttonSoundVolume)},
+    {SettingsRow::CONTROLS,  "CONTROLS",  flag(&V::m8Controls, "M8", "PT"), nullptr, NO_CELL},
     {SettingsRow::ABXY,      "ABXY",      choice(&V::abxyIndex, ABXY_NAMES), nullptr, NO_CELL},
     {SettingsRow::METRONOME, "METRONOME", flag(&V::metronomeEnabled), "VOL", byte(&V::metronomeVolume)},
     {SettingsRow::KB_INSERT, "KB INSERT", flag(&V::insertBefore, "BEFORE", "AFTER"), nullptr, NO_CELL},

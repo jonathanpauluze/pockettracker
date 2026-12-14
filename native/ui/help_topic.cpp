@@ -284,6 +284,7 @@ HelpTopic settings_cell_topic(int row, int column) {
         case SettingsRow::RESUME:     return HelpTopic::SET_RESUME;
         case SettingsRow::TRACE:      return HelpTopic::SET_TRACE;
         case SettingsRow::HELP:       return HelpTopic::NONE;   // retired row, never on screen
+        case SettingsRow::CONTROLS:   return HelpTopic::SET_CONTROLS;
     }
     return HelpTopic::NONE;
 }
