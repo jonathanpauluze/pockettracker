@@ -11,6 +11,7 @@
 #include "songcore/host.h"
 #include "ui/app_state.h"
 #include "ui/button_mapper.h"
+#include "ui/m8_mapper.h"
 #include "ui/sticky_buttons.h"
 #include "ui/buttons.h"
 #include "ui/canvas.h"
@@ -211,15 +212,17 @@ void load_settings_and_config(ui::FileSystem& filesystem, ui::AppState& state, S
 
     // config.json: seeded only when absent (the template states every current value). The binding
     // defaults come from here — pt-ui cannot name an SDL key or pad button.
+    const ui::ButtonBindings m8Keys = SdlInput::default_m8_keyboard_bindings();
+    const ui::ButtonBindings m8Pad  = SdlInput::default_m8_gamepad_bindings();
     if (ui::seed_config_template(filesystem, SdlInput::default_keyboard_bindings(),
-                                 SdlInput::default_gamepad_bindings()))
+                                 SdlInput::default_gamepad_bindings(), &m8Keys, &m8Pad))
         std::printf("config:   seeded template %s\n", filesystem.config_path().c_str());
 
     // The same text as config.example.json, to show settings newer than the user's file. Not on the
     // Miyoo Mini: its launcher puts its own template there.
     if (!SdlInput::on_miyoo_mini() &&
         ui::write_config_example(filesystem, SdlInput::default_keyboard_bindings(),
-                                 SdlInput::default_gamepad_bindings()))
+                                 SdlInput::default_gamepad_bindings(), &m8Keys, &m8Pad))
         std::printf("config:   wrote %s\n", ui::config_example_path(filesystem).c_str());
 
     if (ui::load_folder_config(filesystem, state.folderConfig))
@@ -496,6 +499,7 @@ class FrameLoop {
     ui::TrackerLayout layout;
     ui::EngineFeed    feed;
     ui::MapperState   mapper;
+    ui::M8MapperState m8Mapper;   // CONTROLS = M8 (ui/m8_mapper.h)
     bool              questionWasUp = false;   // `modal_question_up` last frame
 
     // Cleared by a quit, also one seen by pump_events, so a quit during a load is not swallowed.
@@ -889,7 +893,21 @@ void FrameLoop::handle_input(Uint64 now) {
 
     dispatch.set_now(static_cast<long long>(now));
 
-    const auto to_mapper    = [&](const ui::ButtonEvent& ev) { return ui::handle_button(ev, dispatch, mapper, now); };
+    // CONTROLS picks the mapper and the input's maps. Read when it is asked, so the switch below
+    // hands the locks' releases to the mapper that heard their presses.
+    const auto to_mapper = [&](const ui::ButtonEvent& ev) {
+        return input.m8() ? ui::handle_button_m8(ev, dispatch, m8Mapper, now, input.m8_extra())
+                          : ui::handle_button(ev, dispatch, mapper, now);
+    };
+    // ⚠️ Only with nothing held: a press read through one map and released through the other sticks.
+    // The A that changed the row is still down this frame; the switch follows its release.
+    if (state.settings.m8Controls != input.m8() && !input.any_held()) {
+        sticky.release_all(to_mapper);
+        input.set_m8(state.settings.m8Controls);
+        mapper   = {};
+        m8Mapper = {};
+        std::printf("input:    CONTROLS = %s\n", input.m8() ? "M8" : "PT");
+    }
     const auto l_r_has_more = [&] { return dispatch.l_r_has_more(); };
     // Turned off: what it still holds is let go.
     if (!oneHanded) sticky.release_all(to_mapper);

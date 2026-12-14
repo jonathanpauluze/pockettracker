@@ -5,10 +5,13 @@
 //   { "controller": { "abxy": "auto" | "xbox" | "nintendo" },
 //     "keyboard":   { "A": ["K", "Return"], "DPAD_UP": ["W", "Up"], … },
 //     "gamepad":    { "START": ["start", "y"], … },
-//     "repeat":     { "delay": 400, "interval": 32 } }
+//     "repeat":     { "delay": 400, "interval": 32 },
+//     "m8":         { "keyboard": { "EDIT": ["X"], … }, "gamepad": { "SHIFT": ["y", "back"], … },
+//                     "extra": "NONE" | "UNDO" | "TOGGLE_FX" | "AUDITION" } }
 // Everything is optional; anything absent or malformed keeps the built-in default.
 
 #include "ui/buttons.h"
+#include "ui/m8_mapper.h"
 #include "ui/filesystem.h"
 
 #include <optional>
@@ -51,11 +54,20 @@ struct RepeatConfig {
     int interval = DEFAULT_INTERVAL;
 };
 
+// CONTROLS = M8's own bindings, by the slots' M8 names (EDIT, OPTION, SHIFT, PLAY, HELP, EXTRA and the
+// D-pad): a section of their own, so switching CONTROLS never loses either map.
+struct M8InputConfig {
+    ButtonBindings keyboard;
+    ButtonBindings gamepad;
+    M8Extra        extra = M8Extra::NONE;   // what EXTRA (a pad's R by default) does
+};
+
 struct InputConfig {
     AbxyLayout     abxy = AbxyLayout::AUTO;
     ButtonBindings keyboard;
     ButtonBindings gamepad;
     RepeatConfig   repeat;
+    M8InputConfig  m8;
 };
 
 // One rejected entry, for the shell to print.

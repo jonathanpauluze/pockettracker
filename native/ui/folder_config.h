@@ -44,12 +44,17 @@ int move_old_preset_folders(FileSystem& fs);
 
 // Write a starter config.json when none exists: every section filled with what the app does now, so
 // it changes nothing until edited. Never overwrites. True if written.
+// The `m8` section (CONTROLS = M8) is written when its defaults are given.
 bool seed_config_template(FileSystem& fs, const ButtonBindings& keyboardDefaults,
-                          const ButtonBindings& gamepadDefaults);
+                          const ButtonBindings& gamepadDefaults,
+                          const ButtonBindings* m8KeyboardDefaults = nullptr,
+                          const ButtonBindings* m8GamepadDefaults  = nullptr);
 
 // Keep `config.example.json` beside it, the starter text, rewritten when it changes. True if written.
 bool write_config_example(FileSystem& fs, const ButtonBindings& keyboardDefaults,
-                          const ButtonBindings& gamepadDefaults);
+                          const ButtonBindings& gamepadDefaults,
+                          const ButtonBindings* m8KeyboardDefaults = nullptr,
+                          const ButtonBindings* m8GamepadDefaults  = nullptr);
 std::string config_example_path(FileSystem& fs);
 
 }  // namespace pt::ui

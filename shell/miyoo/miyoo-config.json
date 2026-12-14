@@ -19,6 +19,25 @@
     "START":  ["START"]
   },
 
+  "_README_m8": "SETTINGS > CONTROLS = M8: the M8 tracker's buttons, the same rules as above, by the M8 names. EXTRA does what \"extra\" says: NONE, UNDO, TOGGLE_FX or AUDITION. See docs/m8-layout.md.",
+
+  "m8": {
+    "gamepad": {
+      "DPAD_UP":    ["UP"],
+      "DPAD_DOWN":  ["DOWN"],
+      "DPAD_LEFT":  ["LEFT"],
+      "DPAD_RIGHT": ["RIGHT"],
+
+      "EDIT":   ["A"],
+      "OPTION": ["B"],
+      "SHIFT":  ["Y", "SELECT"],
+      "PLAY":   ["X", "START"],
+      "HELP":   ["L1", "L2"],
+      "EXTRA":  ["R1", "R2"]
+    },
+    "extra": "NONE"
+  },
+
   "_README_shoulders": "L takes L1 and L2, R takes R1 and R2, because the Mini+ has two shoulder rows and the Mini has one. Both rows do the same thing here rather than leaving half the buttons dead on the larger device.",
 
   "_README_unbound": "X and Y are unbound: PocketTracker has ten buttons and the Miyoo has twelve. To use them, put them on a button - for the shoulders on X and Y: \"L\": [\"X\"], \"R\": [\"Y\"]. MENU is left out for the same reason - bound to B it would make the system button cancel dialogs.",

@@ -5,7 +5,6 @@
 #include <iterator>
 
 using pt::ui::AbxyLayout;
-using pt::ui::button_name;
 using pt::ui::ButtonBindings;
 
 namespace {
@@ -64,12 +63,46 @@ constexpr PadDefault PAD_DEFAULTS[] = {
     // per CFW.
 };
 
+// CONTROLS = M8 (ui/m8_mapper.h): the slots by their M8 names. The keyboard is m8c's (arrows, Z X,
+// Left Shift, Space) plus H for HELP; Enter and Escape stay EDIT and OPTION. WASD and the PT letters
+// are left unbound: A sits beside Z and X.
+constexpr KeyDefault KEY_DEFAULTS_M8[] = {
+    {SDLK_UP,    Button::DPAD_UP},
+    {SDLK_DOWN,  Button::DPAD_DOWN},
+    {SDLK_LEFT,  Button::DPAD_LEFT},
+    {SDLK_RIGHT, Button::DPAD_RIGHT},
+
+    {SDLK_x,      pt::ui::M8_EDIT},   {SDLK_RETURN, pt::ui::M8_EDIT},
+    {SDLK_z,      pt::ui::M8_OPTION}, {SDLK_ESCAPE, pt::ui::M8_OPTION},
+    {SDLK_LSHIFT, pt::ui::M8_SHIFT},
+    {SDLK_SPACE,  pt::ui::M8_PLAY},
+    {SDLK_h,      pt::ui::M8_HELP},
+};
+
+// The pad by printed name: A EDIT, B OPTION, Y and SELECT SHIFT, X and START PLAY, L HELP, R EXTRA.
+constexpr PadDefault PAD_DEFAULTS_M8[] = {
+    {SDL_CONTROLLER_BUTTON_DPAD_UP,    Button::DPAD_UP},
+    {SDL_CONTROLLER_BUTTON_DPAD_DOWN,  Button::DPAD_DOWN},
+    {SDL_CONTROLLER_BUTTON_DPAD_LEFT,  Button::DPAD_LEFT},
+    {SDL_CONTROLLER_BUTTON_DPAD_RIGHT, Button::DPAD_RIGHT},
+
+    {SDL_CONTROLLER_BUTTON_A,             pt::ui::M8_EDIT},
+    {SDL_CONTROLLER_BUTTON_B,             pt::ui::M8_OPTION},
+    {SDL_CONTROLLER_BUTTON_Y,             pt::ui::M8_SHIFT},
+    {SDL_CONTROLLER_BUTTON_BACK,          pt::ui::M8_SHIFT},
+    {SDL_CONTROLLER_BUTTON_X,             pt::ui::M8_PLAY},
+    {SDL_CONTROLLER_BUTTON_START,         pt::ui::M8_PLAY},
+    {SDL_CONTROLLER_BUTTON_LEFTSHOULDER,  pt::ui::M8_HELP},
+    {SDL_CONTROLLER_BUTTON_RIGHTSHOULDER, pt::ui::M8_EXTRA},
+};
+
 // One config section onto a live map: a listed button loses its own entries, then takes each input it
 // lists from whoever holds it. One input listed under two buttons goes to the later in enum order, and
 // is reported. Returns how many buttons the section listed.
 template <typename Code, typename Resolve>
 int apply_bindings(std::vector<std::pair<Code, Button>>& map, const ButtonBindings& cfg,
-                   const char* section, const char* what, Resolve resolve, int& skipped) {
+                   const char* section, const char* what, Resolve resolve, int& skipped,
+                   const char* (*button_name)(Button) = pt::ui::button_name) {
     std::vector<std::pair<Code, const std::string*>> codes[static_cast<size_t>(Button::COUNT)];
     int listed = 0;
     for (int i = 0; i < static_cast<int>(Button::COUNT); ++i) {
@@ -127,10 +160,36 @@ const char* or_unknown(const char* s) { return s ? s : "?"; }
 }  // namespace
 
 SdlInput::SdlInput() {
-    keyMap_.reserve(std::size(KEY_DEFAULTS));
     for (const KeyDefault& d : KEY_DEFAULTS) keyMap_.emplace_back(d.key, d.button);
-    padMap_.reserve(std::size(PAD_DEFAULTS));
     for (const PadDefault& d : PAD_DEFAULTS) padMap_.emplace_back(d.pad, d.button);
+    for (const KeyDefault& d : KEY_DEFAULTS_M8) keyMapM8_.emplace_back(d.key, d.button);
+    for (const PadDefault& d : PAD_DEFAULTS_M8) padMapM8_.emplace_back(d.pad, d.button);
+}
+
+ButtonBindings SdlInput::default_m8_gamepad_bindings() {
+    ButtonBindings out;
+    for (const PadDefault& d : PAD_DEFAULTS_M8) {
+        auto& slot = out[d.button];
+        if (!slot) slot.emplace();
+        slot->emplace_back(or_unknown(SDL_GameControllerGetStringForButton(d.pad)));
+    }
+    return out;
+}
+
+ButtonBindings SdlInput::default_m8_keyboard_bindings() {
+    ButtonBindings out;
+    for (const KeyDefault& d : KEY_DEFAULTS_M8) {
+        auto& slot = out[d.button];
+        if (!slot) slot.emplace();
+        slot->emplace_back(or_unknown(SDL_GetKeyName(d.key)));
+    }
+    return out;
+}
+
+bool SdlInput::any_held() const {
+    for (bool h : held_)
+        if (h) return true;
+    return triggerHeld_[0] || triggerHeld_[1];
 }
 
 ButtonBindings SdlInput::default_gamepad_bindings() {
@@ -158,49 +217,64 @@ bool SdlInput::on_miyoo_mini() {
     return driver && SDL_strcasecmp(driver, "mmiyoo") == 0;
 }
 
+void SdlInput::apply_maps(std::vector<std::pair<SDL_Keycode, Button>>& keyMap,
+                          std::vector<std::pair<SDL_GameControllerButton, Button>>& padMap,
+                          const ButtonBindings& keyboard, const ButtonBindings& gamepad, const char* prefix,
+                          const char* (*name)(Button)) {
+    const std::string kbSection  = std::string(prefix) + "keyboard";
+    const std::string padSection = std::string(prefix) + "gamepad";
+    // One summary line per section: the seeded template lists all ten buttons, so per-button lines
+    // would claim a change on every launch.
+    // ⚠️ The Miyoo Mini's buttons arrive as a pad, never as keys (its SDL posts keys only with no
+    // controller subsystem up, and there SELECT fires only on release). Its config names them under
+    // `keyboard`, so on the Mini that section is applied to the pad; `gamepad` wins for a button both list.
+    ButtonBindings pad      = gamepad;
+    const bool     miyoo    = on_miyoo_mini();
+    if (miyoo) {
+        for (int i = 0; i < static_cast<int>(Button::COUNT); ++i) {
+            const Button b = static_cast<Button>(i);
+            if (keyboard[b] && !pad[b]) pad[b] = keyboard[b];
+        }
+        pt::ui::miyoo_mini_to_pad_names(pad);
+        if (!*prefix)
+            std::printf("config:   Miyoo Mini: \"keyboard\" is read as its buttons (A B X Y L1 L2 R1 R2 ...)\n");
+    }
+
+    int skipped = 0;
+    if (!miyoo) {
+        const int keys = apply_bindings(
+            keyMap, keyboard, kbSection.c_str(), "key",
+            [](const std::string& name, SDL_Keycode& out) {
+                out = SDL_GetKeyFromName(name.c_str());
+                return out != SDLK_UNKNOWN;
+            },
+            skipped, name);
+        if (keys > 0) {
+            std::printf("config:   %s: %d button(s) from config.json, %d key name(s) rejected\n",
+                        kbSection.c_str(), keys, skipped);
+        }
+    }
+
+    skipped = 0;
+    const int pads =
+        apply_bindings(padMap, pad, padSection.c_str(), "controller button", pad_from_name, skipped, name);
+    if (pads > 0) {
+        std::printf("config:   %s: %d button(s) from config.json, %d name(s) rejected\n",
+                    padSection.c_str(), pads, skipped);
+    }
+}
+
 void SdlInput::apply_input_config(const pt::ui::InputConfig& cfg) {
     abxy_ = cfg.abxy;
     if (abxy_ != AbxyLayout::AUTO) {
         std::printf("config:   controller abxy = %s\n", pt::ui::abxy_name(abxy_));
     }
 
-    // One summary line per section: the seeded template lists all ten buttons, so per-button lines
-    // would claim a change on every launch.
-    // ⚠️ The Miyoo Mini's buttons arrive as a pad, never as keys (its SDL posts keys only with no
-    // controller subsystem up, and there SELECT fires only on release). Its config names them under
-    // `keyboard`, so on the Mini that section is applied to the pad; `gamepad` wins for a button both list.
-    ButtonBindings pad      = cfg.gamepad;
-    const bool     miyoo    = on_miyoo_mini();
-    if (miyoo) {
-        for (int i = 0; i < static_cast<int>(Button::COUNT); ++i) {
-            const Button b = static_cast<Button>(i);
-            if (cfg.keyboard[b] && !pad[b]) pad[b] = cfg.keyboard[b];
-        }
-        pt::ui::miyoo_mini_to_pad_names(pad);
-        std::printf("config:   Miyoo Mini: \"keyboard\" is read as its buttons (A B X Y L1 L2 R1 R2 ...)\n");
-    }
-
-    int skipped = 0;
-    if (!miyoo) {
-        const int keys = apply_bindings(
-            keyMap_, cfg.keyboard, "keyboard", "key",
-            [](const std::string& name, SDL_Keycode& out) {
-                out = SDL_GetKeyFromName(name.c_str());
-                return out != SDLK_UNKNOWN;
-            },
-            skipped);
-        if (keys > 0) {
-            std::printf("config:   keyboard: %d button(s) from config.json, %d key name(s) rejected\n",
-                        keys, skipped);
-        }
-    }
-
-    skipped = 0;
-    const int pads = apply_bindings(padMap_, pad, "gamepad", "controller button", pad_from_name, skipped);
-    if (pads > 0) {
-        std::printf("config:   gamepad: %d button(s) from config.json, %d name(s) rejected\n", pads,
-                    skipped);
-    }
+    apply_maps(keyMap_, padMap_, cfg.keyboard, cfg.gamepad, "", pt::ui::button_name);
+    apply_maps(keyMapM8_, padMapM8_, cfg.m8.keyboard, cfg.m8.gamepad, "m8.", pt::ui::m8_button_name);
+    m8Extra_ = cfg.m8.extra;
+    if (m8Extra_ != pt::ui::M8Extra::NONE)
+        std::printf("config:   m8.extra = %s\n", pt::ui::m8_extra_name(m8Extra_));
 
     repeatDelayMs_ = static_cast<uint64_t>(cfg.repeat.delay);
     repeatFastMs_  = static_cast<uint64_t>(cfg.repeat.interval);
@@ -216,7 +290,7 @@ bool SdlInput::key_to_button(SDL_Keycode k, Button& out) const {
     // universal cancel. Hard-wired ahead of the map, so rebinding B on a desktop cannot take it away.
     if (k == SDLK_AC_BACK) { out = Button::B; return true; }
 
-    for (const std::pair<SDL_Keycode, Button>& e : keyMap_) {
+    for (const std::pair<SDL_Keycode, Button>& e : m8_ ? keyMapM8_ : keyMap_) {
         if (e.first == k) { out = e.second; return true; }
     }
     return false;
@@ -236,7 +310,7 @@ bool SdlInput::pad_to_button(Uint8 b, Button& out) const {
         }
     }
 
-    for (const std::pair<SDL_GameControllerButton, Button>& e : padMap_) {
+    for (const std::pair<SDL_GameControllerButton, Button>& e : m8_ ? padMapM8_ : padMap_) {
         if (e.first == pad) { out = e.second; return true; }
     }
     return false;

@@ -81,7 +81,8 @@ namespace {
 
 // The starter file's and the example's text.
 std::string config_template_text(FileSystem& fs, const ButtonBindings& keyboardDefaults,
-                                 const ButtonBindings& gamepadDefaults) {
+                                 const ButtonBindings& gamepadDefaults,
+                                 const ButtonBindings* m8Keyboard, const ButtonBindings* m8Gamepad) {
     // Every key filled with what the app does now. "_README" keys are for the human.
     json j;
     j["_README"] =
@@ -152,6 +153,25 @@ std::string config_template_text(FileSystem& fs, const ButtonBindings& keyboardD
         "faster. delay 100-2000, interval 16-500.";
     j["repeat"] = {{"delay", RepeatConfig::DEFAULT_DELAY}, {"interval", RepeatConfig::DEFAULT_INTERVAL}};
 
+    if (m8Keyboard && m8Gamepad) {
+        j["_README_m8"] =
+            "SETTINGS > CONTROLS = M8: the M8 tracker's buttons. The same rules as \"keyboard\" and "
+            "\"gamepad\", by the M8 names: EDIT, OPTION, SHIFT, PLAY, HELP, EXTRA and the D-pad. EXTRA "
+            "(the pad's R) does what \"extra\" says: NONE, UNDO (OPTION+SHIFT+PLAY), TOGGLE_FX (switch "
+            "the command under the cursor off/on) or AUDITION (EDIT+PLAY). See docs/m8-layout.md.";
+        const auto section = [](const ButtonBindings& defaults) {
+            json out = json::object();
+            for (int i = 0; i < static_cast<int>(Button::COUNT); ++i) {
+                const Button b = static_cast<Button>(i);
+                if (const auto& names = defaults[b]) out[m8_button_name(b)] = *names;
+            }
+            return out;
+        };
+        j["m8"] = {{"keyboard", section(*m8Keyboard)},
+                   {"gamepad", section(*m8Gamepad)},
+                   {"extra", m8_extra_name(M8Extra::NONE)}};
+    }
+
     return j.dump(2) + "\n";
 }
 
@@ -190,18 +210,22 @@ int move_old_preset_folders(FileSystem& fs) {
 }
 
 bool seed_config_template(FileSystem& fs, const ButtonBindings& keyboardDefaults,
-                          const ButtonBindings& gamepadDefaults) {
+                          const ButtonBindings& gamepadDefaults, const ButtonBindings* m8KeyboardDefaults,
+                          const ButtonBindings* m8GamepadDefaults) {
     const std::string path = fs.config_path();
     if (path.empty()) return false;   // Android with nothing granted yet
     if (fs.file_exists(path)) return false;   // the user's file — never rewritten
-    return fs.write_file(path, config_template_text(fs, keyboardDefaults, gamepadDefaults));
+    return fs.write_file(path, config_template_text(fs, keyboardDefaults, gamepadDefaults,
+                                                    m8KeyboardDefaults, m8GamepadDefaults));
 }
 
 bool write_config_example(FileSystem& fs, const ButtonBindings& keyboardDefaults,
-                          const ButtonBindings& gamepadDefaults) {
+                          const ButtonBindings& gamepadDefaults, const ButtonBindings* m8KeyboardDefaults,
+                          const ButtonBindings* m8GamepadDefaults) {
     const std::string path = config_example_path(fs);
     if (path.empty()) return false;
-    const std::string text = config_template_text(fs, keyboardDefaults, gamepadDefaults);
+    const std::string text = config_template_text(fs, keyboardDefaults, gamepadDefaults,
+                                                  m8KeyboardDefaults, m8GamepadDefaults);
     std::string old;
     if (fs.read_file(path, old) && old == text) return false;   // no write per launch
     return fs.write_file(path, text);

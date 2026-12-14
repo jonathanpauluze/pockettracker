@@ -38,6 +38,19 @@ public:
     // The built-in pad map as SDL controller button names — config.json's `gamepad` seed.
     static pt::ui::ButtonBindings default_gamepad_bindings();
 
+    // The same under CONTROLS = M8 — config.json's `m8` seed, by the M8 names.
+    static pt::ui::ButtonBindings default_m8_keyboard_bindings();
+    static pt::ui::ButtonBindings default_m8_gamepad_bindings();
+
+    // CONTROLS = M8: keys and pad buttons resolve through the M8 maps. ⚠️ Only with nothing held
+    // (`any_held`): a press resolved through one map and released through the other would stick.
+    void set_m8(bool on) { m8_ = on; }
+    bool m8() const { return m8_; }
+    bool any_held() const;
+
+    // config.json's `m8.extra`: what EXTRA does.
+    pt::ui::M8Extra m8_extra() const { return m8Extra_; }
+
     // The Miyoo Mini, told by its SDL fork's `mmiyoo` video driver. ⚠️ After SDL_Init.
     static bool on_miyoo_mini();
 
@@ -87,6 +100,12 @@ private:
     void press(Button b, uint64_t now_ms);
     void release(Button b);
 
+    // One pair of config sections onto one pair of live maps (PT's, or `m8.`'s).
+    static void apply_maps(std::vector<std::pair<SDL_Keycode, Button>>& keyMap,
+                           std::vector<std::pair<SDL_GameControllerButton, Button>>& padMap,
+                           const pt::ui::ButtonBindings& keyboard, const pt::ui::ButtonBindings& gamepad,
+                           const char* prefix, const char* (*name)(Button));
+
     // Against the live map (defaults, as edited by config.json).
     bool key_to_button(SDL_Keycode k, Button& out) const;
 
@@ -130,6 +149,12 @@ private:
 
     // Likewise from `PAD_DEFAULTS`; keyed by the printed name (the ABXY swap is applied before lookup).
     std::vector<std::pair<SDL_GameControllerButton, Button>> padMap_;
+
+    // CONTROLS = M8's maps, seeded from `KEY_DEFAULTS_M8` / `PAD_DEFAULTS_M8`, edited by config.json's `m8`.
+    std::vector<std::pair<SDL_Keycode, Button>>              keyMapM8_;
+    std::vector<std::pair<SDL_GameControllerButton, Button>> padMapM8_;
+    bool                                                     m8_      = false;
+    pt::ui::M8Extra                                          m8Extra_ = pt::ui::M8Extra::NONE;
 
     // How the pad's face buttons are printed (ui/input_config.h).
     pt::ui::AbxyLayout abxy_ = pt::ui::AbxyLayout::AUTO;

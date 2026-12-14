@@ -42,10 +42,13 @@ void read_controller(const json& j, InputConfig& cfg, std::vector<InputConfigWar
 
 // A `keyboard` or `gamepad` object; each entry replaces that button's defaults.
 void read_bindings(const json& j, const char* section, ButtonBindings& out,
-                   std::vector<InputConfigWarning>& warnings) {
+                   std::vector<InputConfigWarning>& warnings,
+                   bool (*from_name)(const char*, Button&) = button_from_name,
+                   const char* parent = nullptr) {
     const auto it = j.find(section);
     if (it == j.end()) return;
-    const std::string where = std::string("config.json: \"") + section;
+    const std::string where =
+        std::string("config.json: \"") + (parent ? std::string(parent) + "." : std::string()) + section;
     if (!it->is_object()) {
         warn(warnings, where + "\" is not an object — ignored");
         return;
@@ -54,7 +57,7 @@ void read_bindings(const json& j, const char* section, ButtonBindings& out,
     std::string listedAs[static_cast<size_t>(Button::COUNT)];
     for (auto entry = it->begin(); entry != it->end(); ++entry) {
         Button button{};
-        if (!button_from_name(entry.key().c_str(), button)) {
+        if (!from_name(entry.key().c_str(), button)) {
             warn(warnings, where + "." + entry.key() + "\" is not a button name — ignored");
             continue;
         }
@@ -219,6 +222,26 @@ bool straighten_typographic_punctuation(std::string& text) {
     return changed;
 }
 
+// The `m8` object: CONTROLS = M8's bindings, by the M8 names, and EXTRA's action.
+static void read_m8(const json& j, M8InputConfig& out, std::vector<InputConfigWarning>& warnings) {
+    const auto it = j.find("m8");
+    if (it == j.end()) return;
+    if (!it->is_object()) {
+        warn(warnings, "config.json: \"m8\" is not an object — ignored");
+        return;
+    }
+    read_bindings(*it, "keyboard", out.keyboard, warnings, m8_button_from_name, "m8");
+    read_bindings(*it, "gamepad", out.gamepad, warnings, m8_button_from_name, "m8");
+    const auto ex = it->find("extra");
+    if (ex == it->end()) return;
+    M8Extra a{};
+    if (!ex->is_string() || !m8_extra_from_name(ex->get<std::string>().c_str(), a)) {
+        warn(warnings, "config.json: \"m8.extra\" is not NONE, UNDO, TOGGLE_FX or AUDITION — ignored");
+        return;
+    }
+    out.extra = a;
+}
+
 bool load_input_config(FileSystem& fs, InputConfig& out, std::vector<InputConfigWarning>& warnings) {
     std::string blob;
     if (!fs.read_file(fs.config_path(), blob)) return false;   // no file: the common case
@@ -241,6 +264,7 @@ bool load_input_config(FileSystem& fs, InputConfig& out, std::vector<InputConfig
     read_bindings(j, "keyboard", out.keyboard, warnings);
     read_bindings(j, "gamepad", out.gamepad, warnings);
     read_repeat(j, out.repeat, warnings);
+    read_m8(j, out.m8, warnings);
     return true;
 }
 
