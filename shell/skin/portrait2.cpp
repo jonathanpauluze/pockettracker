@@ -163,8 +163,15 @@ void PortraitSkin::draw_m8_cover(SDL_Renderer* r, const Skin& skin) const {
     const float ebot   = pad + 2.0f * cell;       // row 1's bottom: the art's bottom-right corner
     const float wleft  = pad;                     // the art's top-left corner
 
-    // Art pixels [x, x+w) × [y, y+h) onto the screen at art position (dx, dy).
+    // Art pixels [x, x+w) × [y, y+h) onto the screen at art position (dx, dy). ⚠️ Clipped to the art
+    // here, source and destination together: SDL clips a source that runs off the texture but leaves
+    // the destination as asked, which slides the piece (a corner by the top edge rose 12 px).
     const auto blit = [&](float x, float y, float w, float h, float dx, float dy) {
+        if (x < 0.0f) { dx -= x; w += x; x = 0.0f; }
+        if (y < 0.0f) { dy -= y; h += y; y = 0.0f; }
+        if (x + w > aw) w = aw - x;
+        if (y + h > ah) h = ah - y;
+        if (w <= 0.0f || h <= 0.0f) return;
         const int x0 = ox + static_cast<int>(std::lround(dx * sx));
         const int y0 = oy + static_cast<int>(std::lround(dy * sy));
         const int x1 = ox + static_cast<int>(std::lround((dx + w) * sx));
