@@ -176,7 +176,7 @@ constexpr Override OVERRIDES[] = {
     {"SEL+A=RENAME SEL+B=DEL SEL+R=NEW", "HELP+EDIT=REN HELP+OPT=DEL HELP+SHIFT=NEW"},
     {"A=OPN B=BCK R+\xE2\x86\x90=UP R+\xE2\x86\x91\xE2\x86\x93=SRT", "EDIT=OPN OPT=BCK SHIFT+\xE2\x86\x90=UP"},
     // CONTROLS describes both.
-    {"PT uses A, B, L, R and SELECT.", "PT uses A, B, L, R and SELECT."},
+    {"DEFAULT: A, B, L, R and SELECT.", "DEFAULT: A, B, L, R and SELECT."},
     // The guide's own lines, written short where the rule runs over the width.
     {"L+B select, L+A paste", "SHIFT+OPT select, +EDIT paste"},
     {"B copy, L+A cut, L+R cancel", "OPT copy, EDIT+OPT cut"},

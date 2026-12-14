@@ -33,7 +33,7 @@ enum class SettingsRow {
     AUDIO_OUT  = 18,   // the output device (Windows)
     ONE_HAND   = 19,   // ON / OFF, + MS (the hold time) — a modifier held alone and let go stays down (sticky_buttons.h)
     FONT       = 20,   // the font every screen draws in (ui_fonts.h), + UPPER / lower / Title
-    CONTROLS   = 21,   // PT / M8 — which buttons make the gestures (ui/m8_mapper.h)
+    CONTROLS   = 21,   // DEFAULT / M8 — which buttons make the gestures (ui/m8_mapper.h)
 };
 
 inline constexpr int SETTINGS_ROW_COUNT = 22;

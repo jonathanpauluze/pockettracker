@@ -909,7 +909,7 @@ void FrameLoop::handle_input(Uint64 now) {
         input.set_m8(state.settings.m8Controls);
         mapper   = {};
         m8Mapper = {};
-        std::printf("input:    CONTROLS = %s\n", input.m8() ? "M8" : "PT");
+        std::printf("input:    CONTROLS = %s\n", input.m8() ? "M8" : "DEFAULT");
     }
     const auto l_r_has_more = [&] { return dispatch.l_r_has_more(); };
     // Turned off: what it still holds is let go.

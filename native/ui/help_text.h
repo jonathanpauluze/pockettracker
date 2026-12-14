@@ -2151,13 +2151,13 @@ inline constexpr HelpEntry HELP_ENTRIES[] = {
      {},
      {"←/→ pick red, green, blue",
       "A+←/→ by 1, A+↑/↓ by 16"}},
-    /* SET_CONTROLS */    {"CONTROLS", "PT uses A, B, L, R and SELECT.", "M8 uses the M8 tracker buttons.",
+    /* SET_CONTROLS */    {"CONTROLS", "DEFAULT: A, B, L, R and SELECT.", "M8 uses the M8 tracker buttons.",
      {"M8: EDIT, OPTION, SHIFT, PLAY",
       "and HELP. Same tools, the M8",
       "shortcuts. The touch buttons,",
       "the keys and the pad change",
       "with it. See docs/m8-layout.md."},
-     {"A+D-PAD pick PT or M8"}},
+     {"A+D-PAD pick DEFAULT or M8"}},
 };
 
 // ─── The guide's own lines (ui/guide.h) ──────────────────────────────────────────────────────────

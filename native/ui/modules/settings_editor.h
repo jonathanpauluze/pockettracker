@@ -57,7 +57,7 @@ struct SettingsValues {
     int  vibroPower         = 64;
     bool autosaveResumeAuto = false;
 
-    // CONTROLS = M8: the M8's four buttons make the gestures (ui/m8_mapper.h). Off: PocketTracker's.
+    // CONTROLS = M8: the M8's four buttons make the gestures (ui/m8_mapper.h). Off (DEFAULT): PocketTracker's.
     bool m8Controls         = false;
 
     // How the pad's face buttons are printed: 0 AUTO, 1 XBOX, 2 NINTENDO (ui::AbxyLayout).
