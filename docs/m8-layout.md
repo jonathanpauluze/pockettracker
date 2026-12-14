@@ -1,7 +1,8 @@
 # M8 Controls
 
 PocketTracker can be played with the buttons of the Dirtywave M8: **OPTION, EDIT, SHIFT and PLAY**,
-plus the D-pad. Turn it on in **SETTINGS → CONTROLS = M8**.
+plus the D-pad. Turn it on in **SETTINGS → CONTROLS = M8**; **DEFAULT** is PocketTracker's own A, B, L, R, SELECT and
+START.
 
 Nothing about what the tracker *does* changes. Every tool is still PocketTracker's; only the buttons
 that reach it are the M8's. If you already play an M8, your hands should know where to go, and when
@@ -63,8 +64,8 @@ is OPTION.
 
 The L and R buttons go away. The right side holds the M8's block, OPTION and EDIT over SHIFT and
 PLAY. The left side holds the D-pad with HELP below it. In portrait the grid is PocketTracker's own,
-with the M8's buttons in it: OPTION and EDIT beside the D-pad's ↑, SHIFT and PLAY below the D-pad,
-and HELP top left.
+with the M8's buttons in it — OPTION (labelled **Opt**) and EDIT beside the D-pad's ↑, SHIFT and PLAY
+below the D-pad, HELP top left — and the plate covers the top row where L Shift and R Shift were.
 
 ---
 
@@ -72,7 +73,7 @@ and HELP top left.
 
 ### Everywhere
 
-| M8 | Does | PT equivalent |
+| M8 | Does | DEFAULT equivalent |
 |---|---|---|
 | D-pad | Move the cursor | D-pad |
 | EDIT | Insert the last value; confirm | A |
@@ -89,7 +90,7 @@ and HELP top left.
 
 ### Selection and clipboard
 
-| M8 | Does | PT equivalent |
+| M8 | Does | DEFAULT equivalent |
 |---|---|---|
 | SHIFT + OPTION | Start a selection; again: widen it (cell → row → screen) | L + B |
 | OPTION *(in a selection)* | Copy and leave | B |
@@ -101,7 +102,7 @@ and HELP top left.
 
 ### Fill (PHRASE)
 
-| M8 | Does | PT equivalent |
+| M8 | Does | DEFAULT equivalent |
 |---|---|---|
 | HELP + → | Repeat the top row every 8, 6, 4, 3, 2 rows, every row, ramp | L + → |
 | HELP + ← | Spread 3, 5, 6, 7, 9, 11 or 13 copies | L + ← |
@@ -112,7 +113,7 @@ Inside a selection, OPTION + D-pad fills the same way.
 
 ### Mute, solo, undo
 
-| M8 | Does | PT equivalent |
+| M8 | Does | DEFAULT equivalent |
 |---|---|---|
 | OPTION + SHIFT | Mute the track (SONG, MIXER); on a command in PHRASE or TABLE, switch it off/on | R + B |
 | OPTION + PLAY | Solo the track | R + A |
@@ -123,14 +124,14 @@ or PLAY first and it is undone.
 
 ### SONG and LIVE
 
-| M8 | Does | PT equivalent |
+| M8 | Does | DEFAULT equivalent |
 |---|---|---|
 | SHIFT + ← | Switch between SONG and LIVE | B + ← |
 | ← + PLAY | Jump to the cursor row once the chains end; LIVE: queue the whole row | L + START |
 
 ### File browser
 
-| M8 | Does | PT equivalent |
+| M8 | Does | DEFAULT equivalent |
 |---|---|---|
 | EDIT + OPTION | Delete (asks first) | SELECT + B |
 | HELP + EDIT | Rename | SELECT + A |
@@ -141,7 +142,7 @@ or PLAY first and it is undone.
 
 ### MIDI learn
 
-Hold **OPTION** on a value and turn a knob (the M8's OPTION + MIDI CC). In PT controls it is R.
+Hold **OPTION** on a value and turn a knob (the M8's OPTION + MIDI CC). With CONTROLS = DEFAULT it is R.
 
 ### Theme editor
 
@@ -156,7 +157,7 @@ The gestures are the M8's, but the tools are PocketTracker's, so a few things do
 
 - **Clone is always deep.** PocketTracker has no shallow clone: SHIFT + OPTION, then EDIT copies the
   phrases too, and the M8's second EDIT does the same.
-- **OPTION + ←/→ on SONG** switches LIVE mode, as B + ←/→ does in PT. The M8 solos tracks to one side
+- **OPTION + ←/→ on SONG** switches LIVE mode, as B + ←/→ does under DEFAULT. The M8 solos tracks to one side
   there; PocketTracker has no such solo.
 - **SHIFT + OPTION and SHIFT + EDIT** are PocketTracker's selection and paste everywhere. On
   INSTRUMENT, MODS and MIXER the M8 copies and pastes an instrument, a modulation slot or a snapshot
