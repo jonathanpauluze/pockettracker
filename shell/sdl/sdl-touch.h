@@ -39,12 +39,13 @@ public:
     bool active() const { return active_; }
 
     // Recompute the boxes; every frame before the event poll, so a finger hits the current layout.
-    void layout(const SDL_Rect& frame, int outW, int outH);
+    // `m8`: CONTROLS = M8's rects (no L or R; the M8 block on the right).
+    void layout(const SDL_Rect& frame, int outW, int outH, bool m8 = false);
 
     // Instead of `layout()` on a portrait frame: hit-test the cluster `PortraitSkin` drew, with the
     // rects it drew — so a press can never disagree with the screen. Fingers work as in landscape.
     void layout_portrait2(const SDL_Rect& cluster, const pt::ui::touch_layout::BoxRects& rects,
-                          int outW, int outH);
+                          int outW, int outH, bool m8 = false);
 
     // Down on a button presses it; up, or sliding off it, releases it. ONE HAND's locks change only
     // the click: none on the lift that locks, the release click on the press that lets go.
@@ -72,6 +73,7 @@ private:
     }
 
     bool enabled_ = false;
+    bool m8_ = false;   // CONTROLS = M8: the labels' names
     bool active_  = false;
     bool trace_   = false;
 

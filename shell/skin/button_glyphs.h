@@ -16,12 +16,24 @@ namespace ptshell {
 
 // One button's label as code points.
 struct ButtonLabel {
-    uint32_t cp[3];
+    uint32_t cp[4];
     int      n;
 };
 
-inline ButtonLabel label_of(pt::ui::Button b) {
+// `m8`: CONTROLS = M8 — the slots under their M8 names (ui/m8_mapper.h).
+inline ButtonLabel label_of(pt::ui::Button b, bool m8 = false) {
     using pt::ui::Button;
+    if (m8) {
+        switch (b) {
+            case Button::A:       return {{'E', 'D', 'I', 'T'}, 4};
+            case Button::B:       return {{'O', 'P', 'T'}, 3};
+            case Button::L_SHIFT: return {{'S', 'H', 'F', 'T'}, 4};
+            case Button::START:   return {{'P', 'L', 'A', 'Y'}, 4};
+            case Button::SELECT:  return {{'H', 'E', 'L', 'P'}, 4};
+            case Button::R_SHIFT: return {{'E', 'X', 'T'}, 3};
+            default: break;
+        }
+    }
     switch (b) {
         case Button::DPAD_UP:    return {{pt::ui::CP_ARROW_UP}, 1};
         case Button::DPAD_DOWN:  return {{pt::ui::CP_ARROW_DOWN}, 1};
@@ -38,8 +50,9 @@ inline ButtonLabel label_of(pt::ui::Button b) {
 }
 
 // Centred in `rc` at the largest 5×5 scale that leaves a margin; one filled rect per lit pixel.
-inline void draw_label(SDL_Renderer* r, pt::ui::Button b, const SDL_Rect& rc, uint32_t rgb = 0xFFFFFF) {
-    const ButtonLabel lab = label_of(b);
+inline void draw_label(SDL_Renderer* r, pt::ui::Button b, const SDL_Rect& rc, uint32_t rgb = 0xFFFFFF,
+                       bool m8 = false) {
+    const ButtonLabel lab = label_of(b, m8);
     // (6n − 1) px wide at scale 1: 5 px glyphs, 1 px gaps.
     const int denom = 6 * lab.n - 1;
     const int scale = std::max(1, std::min((rc.w * 7 / 10) / denom, (rc.h * 6 / 10) / 5));

@@ -21,7 +21,9 @@ SDL_Rect to_sdl(const tl::LayoutRect& lr) { return SDL_Rect{lr.x, lr.y, lr.w, lr
 
 // Shifts are wide, A/B the dark square (or the plain one if the theme has no dark PNG — resolved
 // against what loaded), the rest the plain square.
-SkinPiece piece_for(const Skin& skin, Button b, bool pressed) {
+SkinPiece piece_for(const Skin& skin, Button b, bool pressed, bool m8) {
+    // M8: its four buttons are alike — all the dark square; HELP and the D-pad the plain one.
+    if (m8 && (b == Button::L_SHIFT || b == Button::START)) b = Button::A;
     switch (b) {
         case Button::L_SHIFT:
         case Button::R_SHIFT:
@@ -46,7 +48,17 @@ struct Portrait2Label {
     bool        wide;
 };
 
-Portrait2Label label_for(Button b) {
+Portrait2Label label_for(Button b, bool m8) {
+    if (m8) {
+        switch (b) {
+            case Button::A:       return {"Edit",   false, false};
+            case Button::B:       return {"Option", false, false};
+            case Button::L_SHIFT: return {"Shift",  false, false};
+            case Button::START:   return {"Play",   false, false};
+            case Button::SELECT:  return {"Help",   false, false};
+            default: break;
+        }
+    }
     switch (b) {
         case Button::L_SHIFT:    return {"L Shift",      false, true};
         case Button::R_SHIFT:    return {"R Shift",      false, true};
@@ -64,9 +76,10 @@ Portrait2Label label_for(Button b) {
 
 }  // namespace
 
-void PortraitSkin::layout(int outW, int outH, bool enabled, bool fit) {
+void PortraitSkin::layout(int outW, int outH, bool enabled, bool fit, bool m8) {
     outW_ = outW;
     outH_ = outH;
+    m8_   = m8;
 
     // Portrait = taller than wide (a phone upright, or a desktop window dragged tall).
     active_ = enabled && outW > 0 && outH > 0 && outH > outW;
@@ -95,7 +108,8 @@ void PortraitSkin::layout(int outW, int outH, bool enabled, bool fit) {
     }
 
     // The ten buttons in the cluster band, at least 100 px tall.
-    buttons_ = tl::portrait2_rects(geom_.buttons.w, std::max(geom_.buttons.h, 100));
+    buttons_ = m8 ? tl::portrait2_rects_m8(geom_.buttons.w, std::max(geom_.buttons.h, 100))
+                  : tl::portrait2_rects(geom_.buttons.w, std::max(geom_.buttons.h, 100));
 }
 
 void PortraitSkin::draw_chrome(SDL_Renderer* r, const Skin& skin, uint32_t innerBezelArgb) const {
@@ -144,17 +158,17 @@ void PortraitSkin::draw_buttons(SDL_Renderer* r, const Skin& skin, Font& font,
         const SDL_Rect        dst{br.x + ox, br.y + oy, br.w, br.h};
         const bool            pressed = sticky.drawn_down(br.button, input.is_held(br.button));
         // Stretched to the cell; a missing piece shows the backing through.
-        const SkinPiece piece = piece_for(skin, br.button, pressed);
+        const SkinPiece piece = piece_for(skin, br.button, pressed, m8_);
         if (tinted) skin.draw_tinted(r, piece, dst, ink);
         else        skin.draw(r, piece, dst);
 
         // No label font → the shared 5×5 font.
         if (!useLabelFont) {
-            draw_label(r, br.button, dst, ink);
+            draw_label(r, br.button, dst, ink, m8_);
             continue;
         }
 
-        const Portrait2Label lab  = label_for(br.button);
+        const Portrait2Label lab  = label_for(br.button, m8_);
         const float          px   = lab.large ? fm.large_sp : fm.small_sp;
         const int            offX = R(lab.wide ? fm.wide_off_x_dp : fm.sq_off_x_dp);
         const int            offY = R(fm.off_y_dp) + (pressed ? R(fm.pressed_dp) : 0);
@@ -180,8 +194,9 @@ uint64_t PortraitSkin::signature(const SdlInput& input, const pt::ui::StickyButt
     }
 
     // Geometry too; bit 62 marks portrait (SdlTouch uses 63), so a mode switch always changes it.
+    // Bit 61: CONTROLS = M8 — other rects, other labels.
     return bits | (static_cast<uint64_t>(outW_ & 0xFFFF) << 16) |
-           (static_cast<uint64_t>(outH_ & 0xFFFF) << 32) | (1ull << 62);
+           (static_cast<uint64_t>(outH_ & 0xFFFF) << 32) | (m8_ ? (1ull << 61) : 0) | (1ull << 62);
 }
 
 }  // namespace ptshell

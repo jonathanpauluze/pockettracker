@@ -733,11 +733,13 @@ void FrameLoop::lay_out_frame(Uint64 now) {
     sync_audio_output(now);
 
     // Portrait first: it decides which geometry `touch` hit-tests (the same rects it draws).
-    portrait.layout(outW, outH, useTouch, state.settings.scalingBilinear);
+    // CONTROLS = M8 lays out the M8's block, once the input has switched (nothing held).
+    const bool m8 = input.m8();
+    portrait.layout(outW, outH, useTouch, state.settings.scalingBilinear, m8);
     if (portrait.active())
-        touch.layout_portrait2(portrait.cluster_rect(), portrait.button_rects(), outW, outH);
+        touch.layout_portrait2(portrait.cluster_rect(), portrait.button_rects(), outW, outH, m8);
     else
-        touch.layout(video.frame_rect(), outW, outH);
+        touch.layout(video.frame_rect(), outW, outH, m8);
 
     if (cfg.console && portrait.active() &&
         (outW != lastPortraitW || outH != lastPortraitH)) {

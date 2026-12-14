@@ -34,7 +34,8 @@ public:
     // Recompute the geometry for the output size; cheap, called each frame before present, so a
     // rotation is absorbed next frame. `fit` (SETTINGS > SCALING) fills the bezel with the largest 4:3
     // fit instead of an integer scale; it moves only `frame_rect()`.
-    void layout(int outW, int outH, bool enabled, bool fit);
+    // `m8`: CONTROLS = M8 — the M8 block and HELP instead of L, R, SELECT and START (ui/m8_mapper.h).
+    void layout(int outW, int outH, bool enabled, bool fit, bool m8 = false);
 
     // Present the skin instead of the centred frame: a touchscreen in portrait. Derived from the output
     // aspect each frame, never stored.
@@ -111,6 +112,7 @@ private:
     uint32_t themeInk_ = 0xFFFFFFFF;
 
     bool active_ = false;
+    bool m8_     = false;
     int  outW_   = 0;
     int  outH_   = 0;
 

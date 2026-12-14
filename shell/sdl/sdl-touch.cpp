@@ -25,10 +25,11 @@ void fill(SDL_Renderer* r, const SDL_Rect& rc, uint32_t rgb) {
 
 }  // namespace
 
-void SdlTouch::layout(const SDL_Rect& frame, int outW, int outH) {
+void SdlTouch::layout(const SDL_Rect& frame, int outW, int outH, bool m8) {
     outW_ = outW;
     outH_ = outH;
     portrait_ = false;
+    m8_       = m8;
 
     // The bars either side of the centred frame; none wide enough → inactive.
     const int leftW  = frame.x;
@@ -44,11 +45,13 @@ void SdlTouch::layout(const SDL_Rect& frame, int outW, int outH) {
 
     leftBox_  = {0, 0, leftW, outH};
     rightBox_ = {rightX, 0, rightW, outH};
-    left_     = tl::left_rects(leftW, outH);
-    right_    = tl::right_rects(rightW, outH);
+    left_     = m8 ? tl::left_rects_m8(leftW, outH) : tl::left_rects(leftW, outH);
+    right_    = m8 ? tl::right_rects_m8(rightW, outH) : tl::right_rects(rightW, outH);
 }
 
-void SdlTouch::layout_portrait2(const SDL_Rect& cluster, const tl::BoxRects& rects, int outW, int outH) {
+void SdlTouch::layout_portrait2(const SDL_Rect& cluster, const tl::BoxRects& rects, int outW, int outH,
+                                bool m8) {
+    m8_              = m8;
     outW_            = outW;
     outH_            = outH;
     portrait_        = true;
@@ -131,7 +134,7 @@ void SdlTouch::draw(SDL_Renderer* r, const SdlInput& input, const pt::ui::Sticky
             const tl::ButtonRect& br = box.r[i];
             const SDL_Rect        rc{br.x + ox, br.y + oy, br.w, br.h};
             fill(r, rc, sticky.drawn_down(br.button, input.is_held(br.button)) ? BTN_PRESSED : BTN_NORMAL);
-            ptshell::draw_label(r, br.button, rc);
+            ptshell::draw_label(r, br.button, rc, 0xFFFFFF, m8_);
         }
     };
     draw_box(left_, leftBox_.x, leftBox_.y);
@@ -149,6 +152,7 @@ uint64_t SdlTouch::signature(const SdlInput& input, const pt::ui::StickyButtons&
         if (down(right_.r[i].button)) bits |= (1ull << static_cast<int>(right_.r[i].button));
 
     // Geometry too, so a resize repaints; bit 63 keeps it non-zero while active.
+    // Bit 61: CONTROLS = M8 — other rects, other labels.
     return bits | (static_cast<uint64_t>(outW_ & 0xFFFF) << 16) |
-           (static_cast<uint64_t>(outH_ & 0xFFFF) << 32) | (1ull << 63);
+           (static_cast<uint64_t>(outH_ & 0xFFFF) << 32) | (m8_ ? (1ull << 61) : 0) | (1ull << 63);
 }

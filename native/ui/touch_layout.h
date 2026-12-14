@@ -298,6 +298,89 @@ inline BoxRects portrait2_rects(int available_width, int available_height) {
     return box;
 }
 
+// ─── CONTROLS = M8 (ui/m8_mapper.h): no L or R, the M8's four buttons as its 2×2 block ────────────
+// The PT builders above are untouched (their goldens stand); these lay out the same slots by their M8
+// meaning: A = EDIT, B = OPTION, L_SHIFT = SHIFT, START = PLAY, SELECT = HELP.
+
+// LEFT: the D-pad cross, HELP below it (where SELECT is).
+inline BoxRects left_rects_m8(int available_width, int available_height) {
+    const Left m = left(available_width, available_height, 1.0f);
+    const int  W = available_width;
+
+    const int content_h = 3 * m.small_spacer + 3 * m.button_size + m.select_height;
+    int y = (available_height - content_h) / 2;
+
+    BoxRects box;
+    auto push = [&](Button b, int x, int yy, int w, int h) { box.r[box.count++] = {b, x, yy, w, h}; };
+    auto cx   = [&](int w) { return (W - w) / 2; };
+
+    y += m.small_spacer;
+    push(Button::DPAD_UP, cx(m.button_size), y, m.button_size, m.button_size);
+    y += m.button_size;
+    {
+        const int row_w = 2 * m.small_spacer + 2 * m.button_size + m.medium_spacer_width;
+        const int row_x = (W - row_w) / 2;
+        push(Button::DPAD_LEFT, row_x + m.small_spacer, y, m.button_size, m.button_size);
+        push(Button::DPAD_RIGHT, row_x + m.small_spacer + m.button_size + m.medium_spacer_width, y,
+             m.button_size, m.button_size);
+    }
+    y += m.button_size;
+    push(Button::DPAD_DOWN, cx(m.button_size), y, m.button_size, m.button_size);
+    y += m.button_size + m.small_spacer;
+    push(Button::SELECT, cx(m.select_width), y, m.select_width, m.select_height);   // HELP
+    return box;
+}
+
+// RIGHT: the M8's block — OPTION EDIT over SHIFT PLAY — in larger squares (1.4X: the box is 3.4X wide).
+inline BoxRects right_rects_m8(int available_width, int available_height) {
+    const Right m   = right(available_width, available_height, 1.0f);
+    const int   gap = std::max(1, m.small_spacer);
+    const int   bs  = std::min(static_cast<int>(std::floor(m.button_size * 1.4f)),
+                               (available_width - 3 * gap) / 2);
+    const int   x0  = (available_width - (2 * bs + gap)) / 2;
+    const int   y0  = (available_height - (2 * bs + gap)) / 2;
+
+    BoxRects box;
+    auto push = [&](Button b, int col, int row) {
+        box.r[box.count++] = {b, x0 + col * (bs + gap), y0 + row * (bs + gap), bs, bs};
+    };
+    push(Button::B,       0, 0);   // OPTION
+    push(Button::A,       1, 0);   // EDIT
+    push(Button::L_SHIFT, 0, 1);   // SHIFT
+    push(Button::START,   1, 1);   // PLAY
+    return box;
+}
+
+// PORTRAIT2's four rows of four slots: HELP top left, the M8 block top right, the cross below it.
+//
+//   Row 0:  [HELP][    ][OPT ][EDIT]
+//   Row 1:  [    ][ ↑  ][SHFT][PLAY]
+//   Row 2:  [ ←  ][    ][ →  ][    ]
+//   Row 3:  [    ][ ↓  ][    ][    ]
+inline BoxRects portrait2_rects_m8(int available_width, int available_height) {
+    const Portrait2 m = portrait2(available_width, available_height, 1.0f);
+    const int pad    = static_cast<int>(std::floor(m.x * 1.5f + 0.5f));
+    const int cell_h = static_cast<int>(std::floor(m.x * 33.0f + 0.5f));
+
+    const int content_w = available_width - 2 * pad;
+    int x4[4], w4[4];  weight_split(content_w, 4, x4, w4);
+
+    BoxRects box;
+    auto push = [&](Button b, int col, int row) {
+        box.r[box.count++] = {b, pad + x4[col], pad + row * cell_h, w4[col], cell_h};
+    };
+    push(Button::SELECT,     0, 0);   // HELP
+    push(Button::B,          2, 0);   // OPTION
+    push(Button::A,          3, 0);   // EDIT
+    push(Button::DPAD_UP,    1, 1);
+    push(Button::L_SHIFT,    2, 1);   // SHIFT
+    push(Button::START,      3, 1);   // PLAY
+    push(Button::DPAD_LEFT,  0, 2);
+    push(Button::DPAD_RIGHT, 2, 2);
+    push(Button::DPAD_DOWN,  1, 3);
+    return box;
+}
+
 // ─── PORTRAIT2's device skin: four bands on a 135X × 300X screen, top to bottom ──────────────────
 //   1 top vent panel (may be 0) · 2 screen bezel, the frame inside · 3 branding, full device width ·
 //   4 the button cluster.
