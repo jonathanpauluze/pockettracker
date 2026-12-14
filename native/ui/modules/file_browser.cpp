@@ -1,4 +1,5 @@
 #include "ui/modules/file_browser.h"
+#include "ui/help_m8.h"   // key_hint: the M8 names under CONTROLS = M8
 
 #include "ui/factory_files.h"   // FACTORY_FOLDER_NAME
 #include "ui/helpers.h"
@@ -298,12 +299,12 @@ void FileBrowserModule::draw(Canvas& c, int x, int y, const FileBrowserState& s,
     // A question: the name gets what the sentence around it leaves of the bar.
     const auto ask = [&c](const std::string& before, const std::string& name, const std::string& after) {
         const int room = (WIDTH - 20 + CHAR_SPACING) / CHAR_W - Canvas::glyph_count(before + after);
-        return c.cased(before) + Canvas::clip_text(name, room) + c.cased(after);
+        return c.cased(before) + Canvas::clip_text(name, room) + key_hint(c, after);
     };
     if (s.mode == BrowserMode::DELETE) {
         const std::vector<const BrowserItem*> doomed = s.delete_targets();
         hint = doomed.size() == 1 ? ask("DELETE ", doomed[0]->displayName, "? A=YES B=NO")
-                                  : c.cased("DELETE " + std::to_string(doomed.size()) + " FILES? A=YES B=NO");
+                                  : key_hint(c, "DELETE " + std::to_string(doomed.size()) + " FILES? A=YES B=NO");
         hintColor = 0xFFFF0000;
     } else if (s.mode == BrowserMode::SET_HOME) {
         const BrowserItem* item = s.current();
@@ -316,20 +317,20 @@ void FileBrowserModule::draw(Canvas& c, int x, int y, const FileBrowserState& s,
         hint = ask("FORGET ", item ? item->displayName : "", "? A=YES B=NO");
         hintColor = t.textTitle;
     } else if (s.selectionMode) {
-        hint      = c.cased("B=COPY L+A=CUT L+B=ALL L+R=CANCEL");
+        hint      = key_hint(c, "B=COPY L+A=CUT L+B=ALL L+R=CANCEL");
         hintColor = t.rowSelection;
     } else if (!s.fileClipboard.empty()) {
-        hint      = c.cased("L+A=PASTE  " + s.clipboard_info());
+        hint      = key_hint(c, "L+A=PASTE  ") + c.cased(s.clipboard_info());
         hintColor = t.textTitle;
     } else if (const BrowserItem* item = s.current(); item && item->isRoot) {
         // On a granted tree the file chords are refused, so the bar names what works there.
-        hint      = c.cased("SEL+A=SET HOME  SEL+B=FORGET");
+        hint      = key_hint(c, "SEL+A=SET HOME  SEL+B=FORGET");
         hintColor = t.textParam;
     } else if (is_factory_path(s.currentDirectory) || (s.current() && s.current()->isFactory)) {
         hint      = c.cased("FACTORY - READ ONLY");
         hintColor = t.textParam;
     } else {
-        hint      = c.cased("SEL+A=RENAME SEL+B=DEL SEL+R=NEW");
+        hint      = key_hint(c, "SEL+A=RENAME SEL+B=DEL SEL+R=NEW");
         hintColor = t.textParam;
     }
     c.text(hint, x + 10, barY1 + TEXT_PADDING, hintColor);
@@ -409,7 +410,7 @@ void FileBrowserModule::draw(Canvas& c, int x, int y, const FileBrowserState& s,
                bottomY + TEXT_PADDING, s.statusSuccess ? t.textTitle : 0xFFFF4444);
     } else {
         // Real arrows (the font has them; '^' draws blank). 28 code points leave the counter room.
-        c.label("A=OPN B=BCK R+\xE2\x86\x90=UP R+\xE2\x86\x91\xE2\x86\x93=SRT", x + 10,
+        c.label(m8_hint("A=OPN B=BCK R+\xE2\x86\x90=UP R+\xE2\x86\x91\xE2\x86\x93=SRT", c.m8_keys()), x + 10,
                 bottomY + TEXT_PADDING, t.textParam);
     }
 

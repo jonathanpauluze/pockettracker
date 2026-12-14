@@ -93,6 +93,10 @@ public:
     // How `label` and `cased` write UI words; UPPER until set.
     void set_case(TextCase c) { case_ = c; }
 
+    // CONTROLS = M8: the help and the hint bars name the M8's buttons (ui/help_m8.h `key_hint`).
+    void set_m8_keys(bool on) { m8Keys_ = on; }
+    bool m8_keys() const { return m8Keys_; }
+
     // A UI word — label, title, button, a value that is a word (ON, SAMPLER) — in the set case.
     void label(const std::string& text, int x, int y, Argb color, TextSize size = TextSize::NORMAL);
 
@@ -170,6 +174,7 @@ private:
     std::vector<uint32_t> px_;
     const UiFont*         font_ = &UI_FONT_PT5X5;
     TextCase              case_ = TextCase::UPPER;
+    bool                  m8Keys_ = false;
     int                   clipX_ = 0, clipY_ = 0, clipW_ = DESIGN_W, clipH_ = DESIGN_H;
 
     // The scrolling name: which one, since when, and whether this frame drew it.

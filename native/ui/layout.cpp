@@ -30,6 +30,7 @@ constexpr int STATUS_MAX_CHARS = 34;   // one line
 void TrackerLayout::draw(Canvas& c, const AppState& s) {
     c.set_font(ui_font_named(s.settings.fontName));
     c.set_case(static_cast<TextCase>(clamp(s.settings.textCase, 0, 2)));
+    c.set_m8_keys(s.settings.m8Controls);
     draw_frame(c, s);
     if (s.project) draw_button_locks(c, s);
 

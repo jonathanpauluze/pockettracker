@@ -1,4 +1,5 @@
 #include "ui/modules/confirm_dialog.h"
+#include "ui/help_m8.h"   // key_hint: the M8 names under CONTROLS = M8
 
 #include "ui/helpers.h"
 
@@ -41,7 +42,7 @@ std::string confirm_dialog_title(ConfirmDialogState::Kind kind) {
 
 void draw_confirm_box(Canvas& c, const std::string& question, const Theme& t) {
     const std::string title       = c.cased(question);
-    const std::string instruction = c.cased("A=YES  B=NO");
+    const std::string instruction = key_hint(c, "A=YES  B=NO");
 
     draw_modal_box(c, BOX_X, BOX_Y, BOX_W, BOX_H, t);
 

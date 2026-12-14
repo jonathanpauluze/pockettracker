@@ -7,6 +7,7 @@
 #include "ui/app_state.h"
 #include "ui/canvas.h"
 #include "ui/clipboard.h"
+#include "ui/help_m8.h"
 #include "ui/help_text.h"
 #include "ui/helpers.h"
 #include "ui/navigation.h"
@@ -111,6 +112,8 @@ const GuideScreenLines* l_lines_for(HelpTopic screen) {
 bool guide_up(const AppState& s) { return s.theme.visualizerType == VisualizerType::GUIDE; }
 
 GuideLines guide_lines(const Canvas& c, const AppState& s) {
+    // CONTROLS = M8: the lines are chosen as PocketTracker's, by its chords, then rewritten (help_m8.h).
+    const bool       m8          = s.settings.m8Controls;
     const HelpTopic  screenTopic = help_screen(s);
     const HelpEntry& cell        = help_entry(help_topic(s));
     const HelpEntry& screen      = help_entry(screenTopic);
@@ -124,9 +127,11 @@ GuideLines guide_lines(const Canvas& c, const AppState& s) {
         keys = lines_of(GUIDE_LIVE);
     } else {
         const bool         empty = s.cellUnderCursor && s.cellUnderCursor().capabilities.isEmpty;
-        const char* const* idle  = empty && cell.guideEmpty[0] != nullptr ? cell.guideEmpty
-                                   : cell.guide[0] != nullptr              ? cell.guide
-                                                                           : cell.keys;
+        // Under M8 its own entry: a control line too long there is already split in two.
+        const HelpEntry&   own   = help_entry_for(help_topic(s), m8);
+        const char* const* idle  = empty && own.guideEmpty[0] != nullptr ? own.guideEmpty
+                                   : own.guide[0] != nullptr              ? own.guide
+                                                                          : own.keys;
         keys = {idle[0] != nullptr ? idle[0] : "", idle[1] != nullptr ? idle[1] : ""};
     }
 
@@ -135,6 +140,17 @@ GuideLines guide_lines(const Canvas& c, const AppState& s) {
         const SelectionBounds b = s.selection.bounds();
         title = "SELECTION: " + std::to_string(b.width()) + "x" + std::to_string(b.height());
         keys  = lines_of(GUIDE_SELECTION);
+    } else if (m8 && s.lHeld && s.rHeld) {
+        // SHIFT: the screens it leads to, then what it does with the clipboard here.
+        const std::string       moves = screen_moves(s);
+        const GuideScreenLines* row   = l_lines_for(screenTopic);
+        const char*             clip  = row != nullptr ? row->line[0] : GUIDE_L_ELSEWHERE[0];
+        if (!moves.empty()) {
+            title = GUIDE_R_TITLE;
+            keys  = {moves, clip};
+        } else {
+            keys = {clip, ""};
+        }
     } else if (s.lHeld && s.rHeld) {
         // L+R clears one thing at a time; a screen with nothing to clear says nothing new.
         const Lines both = chord_lines(cell, screen, "L+R");
@@ -171,6 +187,11 @@ GuideLines guide_lines(const Canvas& c, const AppState& s) {
                     ? GuideLines::Line{title, t.textTitle}
                     : GuideLines::Line{status_text(c, s.statusMessage, s.statusNameAt),
                                        s.statusSuccess ? t.vizWave : Argb{0xFFFF0000}};
+    if (m8) {
+        // Rewriting is idempotent on the M8's own lines: it reads only PT names.
+        if (s.statusMessage.empty()) g.line[0].text = m8_help_text(g.line[0].text, M8HelpLine::TITLE);
+        for (std::string& k : keys) k = m8_help_text(k, M8HelpLine::CONTROL);
+    }
     g.line[1] = {keys[0], t.textValue, t.vizWave};
     g.line[2] = {keys[1], t.textValue, t.vizWave};
     for (GuideLines::Line& line : g.line) line.text = Canvas::clip_text(line.text, HELP_MAX_CHARS);

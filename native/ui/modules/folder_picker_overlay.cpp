@@ -1,4 +1,5 @@
 #include "ui/modules/folder_picker_overlay.h"
+#include "ui/help_m8.h"   // key_hint: the M8 names under CONTROLS = M8
 
 #include <string>
 
@@ -57,7 +58,7 @@ void draw_folder_picker(Canvas& c, const FolderPickerState& s, const Theme& t) {
     const FolderPickerEntry* e     = s.current();
     const bool               loads = e && (e->kind == FolderPickerEntry::Kind::FILE ||
                                            e->kind == FolderPickerEntry::Kind::VOICE);
-    c.label(c.cased(std::string(loads ? "A=LOAD" : "A=OPEN") + "  B=USE FOLDER  R+\xE2\x86\x90=UP"), x,
+    c.label(key_hint(c, std::string(loads ? "A=LOAD" : "A=OPEN") + "  B=USE FOLDER  R+\xE2\x86\x90=UP"), x,
             y + TEXT_PADDING, t.textParam);
 }
 

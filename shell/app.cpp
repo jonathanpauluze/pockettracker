@@ -310,6 +310,7 @@ void open_midi_ports(const AppConfig& cfg, SongcoreHost& host, ui::InputDispatch
 // The help banner. ASCII only: the console's encoding is not ours.
 void print_key_help() {
     std::printf("\nWASD/arrows move   K/Enter = A   J/Esc = B   U/I = L/R   LShift = SELECT   SPACE = START   F10 quit\n");
+    std::printf("CONTROLS = M8: arrows   X = EDIT   Z = OPTION   LShift = SHIFT   SPACE = PLAY   H = HELP\n");
     std::printf("A+LEFT/RIGHT edit   A+UP/DOWN edit fast   A+B clear   A,A insert next unused\n");
     std::printf("B+LEFT/RIGHT change WHICH phrase/chain/table   B+UP/DOWN page the song\n");
     std::printf("L+B select (tap again to widen)   B copies   L+A cut/paste   L+R deselect   L+B+A clone\n");

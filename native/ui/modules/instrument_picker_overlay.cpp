@@ -1,4 +1,5 @@
 #include "ui/modules/instrument_picker_overlay.h"
+#include "ui/help_m8.h"   // key_hint: the M8 names under CONTROLS = M8
 
 #include <string>
 
@@ -77,7 +78,7 @@ void draw_instrument_picker(Canvas& c, const InstrumentPickerState& s,
     }
     y += INSTRUMENT_PICKER_ROWS * ROW_HEIGHT + GAP;
 
-    c.label(c.cased("A=CHOOSE  B=CANCEL"), x, y + TEXT_PADDING, t.textParam);
+    c.label(key_hint(c, "A=CHOOSE  B=CANCEL"), x, y + TEXT_PADDING, t.textParam);
 }
 
 void draw_sf_preset_picker(Canvas& c, const SfPresetPickerState& s, const Theme& t) {
@@ -109,7 +110,7 @@ void draw_sf_preset_picker(Canvas& c, const SfPresetPickerState& s, const Theme&
     }
     y += INSTRUMENT_PICKER_ROWS * ROW_HEIGHT + GAP;
 
-    c.label(c.cased("A=CHOOSE  B=CANCEL"), x, y + TEXT_PADDING, t.textParam);
+    c.label(key_hint(c, "A=CHOOSE  B=CANCEL"), x, y + TEXT_PADDING, t.textParam);
 }
 
 // Each model as the MODEL row shows it: the name in the values' ink, the note in the labels'.
@@ -137,7 +138,7 @@ void draw_macro_model_picker(Canvas& c, const InstrumentPickerState& s, const Th
     }
     y += INSTRUMENT_PICKER_ROWS * ROW_HEIGHT + GAP;
 
-    c.label(c.cased("A=CHOOSE  B=CANCEL"), x, y + TEXT_PADDING, t.textParam);
+    c.label(key_hint(c, "A=CHOOSE  B=CANCEL"), x, y + TEXT_PADDING, t.textParam);
 }
 
 }  // namespace pt::ui

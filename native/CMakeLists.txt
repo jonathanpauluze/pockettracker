@@ -407,6 +407,7 @@ add_library(pt-ui STATIC
         ui/dispatch/screens/sequencer.cpp
         ui/dispatch/sub_screens.cpp
         ui/guide.cpp
+        ui/help_m8.cpp
         ui/help_topic.cpp
         ui/layout.cpp
         ui/autosave.cpp

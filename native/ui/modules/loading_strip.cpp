@@ -1,4 +1,5 @@
 #include "ui/modules/loading_strip.h"
+#include "ui/help_m8.h"   // key_hint: the M8 names under CONTROLS = M8
 
 #include "ui/helpers.h"
 
@@ -31,7 +32,7 @@ void draw_loading_strip(Canvas& c, const AppState::LoadingState& s, const Theme&
 
     // ── Row 1: what is being opened, and the way out ─────────────────────────────────────────────
     // "B=STOP" is measured first: it must never be clipped.
-    const std::string cancel  = c.cased(CANCEL);
+    const std::string cancel  = key_hint(c, CANCEL);
     const int         cancelW = c.text_width(cancel);
     c.text(cancel, DESIGN_W - INSET - cancelW, TEXT_Y, t.textParam);
 

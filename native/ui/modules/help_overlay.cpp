@@ -1,4 +1,5 @@
 #include "ui/modules/help_overlay.h"
+#include "ui/help_m8.h"   // key_hint: the M8 names under CONTROLS = M8
 
 #include "ui/modules/help_panel.h"
 
@@ -49,7 +50,7 @@ void draw_prose_word(Canvas& c, const char* word, int bytes, int x, int y, bool 
 }  // namespace
 
 void HelpOverlayModule::draw(Canvas& c, HelpTopic topic, const Theme& t) const {
-    const HelpEntry& e = help_entry(topic);
+    const HelpEntry& e = help_entry_for(topic, c.m8_keys());
 
     const int boxH = box_h(help_overlay_flow(e, detail::HelpFlowNoEmit{}));
     const int boxY = box_y(boxH);

@@ -2282,7 +2282,9 @@ namespace detail {
 // The length of the button name at `s` (A, START, D-PAD, an arrow…), or 0.
 constexpr int help_button_at(const char* s) {
     if (help_arrow_at(s)) return 3;
-    for (const char* name : {"START", "SELECT", "D-PAD", "A", "B", "L", "R", "X", "Y"}) {
+    // The M8 names too, for CONTROLS = M8's rewritten lines (ui/help_m8.h).
+    for (const char* name : {"START", "SELECT", "SHIFT", "D-PAD", "EDIT", "OPT", "PLAY", "HELP", "A", "B", "L",
+                             "R", "X", "Y"}) {
         int n = 0;
         while (name[n] != '\0' && s[n] == name[n]) ++n;
         if (name[n] == '\0') return n;
@@ -2315,7 +2317,8 @@ constexpr int help_key_bytes(const char* word, int bytes) {
 
 static_assert(help_key_bytes("A+B,", 4) == 3 && help_key_bytes("Add", 3) == 0 &&
               help_key_bytes("R+START", 7) == 7 && help_key_bytes("STARTS", 6) == 0 &&
-              help_key_bytes("\xE2\x86\x90" "CHAIN", 8) == 3 && help_key_bytes("D-PAD", 5) == 5);
+              help_key_bytes("\xE2\x86\x90" "CHAIN", 8) == 3 && help_key_bytes("D-PAD", 5) == 5 &&
+              help_key_bytes("OPT+SHIFT", 9) == 9 && help_key_bytes("EDITS", 5) == 0);
 
 namespace detail {
 
