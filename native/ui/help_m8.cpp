@@ -173,7 +173,13 @@ constexpr Override OVERRIDES[] = {
     // The hint bars, where the rule runs over their width.
     {"B=COPY L+A=CUT L+B=ALL L+R=CANCEL", "OPT=COPY EDIT+OPT=CUT SHIFT+OPT=ALL"},
     {"SEL+A=SET HOME  SEL+B=FORGET", "HELP+EDIT=HOME  HELP+OPT=FORGET"},
-    {"SEL+A=RENAME SEL+B=DEL SEL+R=NEW", "HELP+EDIT=REN HELP+OPT=DEL HELP+SHIFT=NEW"},
+    {"SEL+A=RENAME SEL+B=DEL SEL+R=NEW", "HELP+EDIT=REN +OPT=DEL +SHIFT=NEW"},
+    // The pickers' bars: 18 columns (instrument) and 28 (folder).
+    {"A=CHOOSE  B=CANCEL", "EDIT=PICK OPT=BACK"},
+    {"A=LOAD  B=USE FOLDER  R+\xE2\x86\x90=UP", "EDIT=LOAD OPT=USE SHIFT+\xE2\x86\x90=UP"},
+    {"A=OPEN  B=USE FOLDER  R+\xE2\x86\x90=UP", "EDIT=OPEN OPT=USE SHIFT+\xE2\x86\x90=UP"},
+    // The confirm box grows to fit; one space between is enough.
+    {"A=YES  B=NO", "EDIT=YES OPT=NO"},
     {"A=OPN B=BCK R+\xE2\x86\x90=UP R+\xE2\x86\x91\xE2\x86\x93=SRT", "EDIT=OPN OPT=BCK SHIFT+\xE2\x86\x90=UP"},
     // CONTROLS describes both.
     {"DEFAULT: A, B, L, R and SELECT.", "DEFAULT: A, B, L, R and SELECT."},

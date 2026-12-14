@@ -79,8 +79,26 @@ int main() {
     same("so START plays just that slice.", M8HelpLine::PROSE, "so PLAY plays just that slice.");
     same("Add a LFO", M8HelpLine::PROSE, "Add a LFO");
     // Hint bars.
-    same("A=YES  B=NO", M8HelpLine::CONTROL, "EDIT=YES  OPT=NO");
-    same("SEL+A=RENAME SEL+B=DEL SEL+R=NEW", M8HelpLine::CONTROL, "HELP+EDIT=REN HELP+OPT=DEL HELP+SHIFT=NEW");
+    same("A=YES  B=NO", M8HelpLine::CONTROL, "EDIT=YES OPT=NO");
+    same("SEL+A=RENAME SEL+B=DEL SEL+R=NEW", M8HelpLine::CONTROL, "HELP+EDIT=REN +OPT=DEL +SHIFT=NEW");
+    // Hint bars fit their boxes: the pickers' columns, the browser's bar.
+    const struct { const char* pt; int cols; } bars[] = {
+        {"A=CHOOSE  B=CANCEL", 18},
+        {"A=LOAD  B=USE FOLDER  R+\xE2\x86\x90=UP", 28},
+        {"A=OPEN  B=USE FOLDER  R+\xE2\x86\x90=UP", 28},
+        {"B=COPY L+A=CUT L+B=ALL L+R=CANCEL", 36},
+        {"SEL+A=SET HOME  SEL+B=FORGET", 36},
+        {"SEL+A=RENAME SEL+B=DEL SEL+R=NEW", 36},
+        {"A=OPN B=BCK R+\xE2\x86\x90=UP R+\xE2\x86\x91\xE2\x86\x93=SRT", 28},
+    };
+    for (const auto& b : bars) {
+        const std::string m8 = m8_help_text(b.pt, M8HelpLine::CONTROL);
+        if (m8_help_columns(m8) > b.cols) {
+            ++g_failures;
+            std::printf("FAIL bar too wide (%d > %d): %s\n", m8_help_columns(m8), b.cols, m8.c_str());
+        }
+    }
+
     // Rewriting an M8 line changes nothing.
     same("OPT+SHIFT mute, OPT+PLAY solo", M8HelpLine::CONTROL, "OPT+SHIFT mute, OPT+PLAY solo");
 

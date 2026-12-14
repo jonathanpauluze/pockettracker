@@ -298,8 +298,10 @@ void FileBrowserModule::draw(Canvas& c, int x, int y, const FileBrowserState& s,
     Argb        hintColor;
     // A question: the name gets what the sentence around it leaves of the bar.
     const auto ask = [&c](const std::string& before, const std::string& name, const std::string& after) {
-        const int room = (WIDTH - 20 + CHAR_SPACING) / CHAR_W - Canvas::glyph_count(before + after);
-        return c.cased(before) + Canvas::clip_text(name, room) + key_hint(c, after);
+        // Measured as drawn: under M8 the buttons' names are longer.
+        const std::string keys = key_hint(c, after);
+        const int room = (WIDTH - 20 + CHAR_SPACING) / CHAR_W - Canvas::glyph_count(before + keys);
+        return c.cased(before) + Canvas::clip_text(name, room) + keys;
     };
     if (s.mode == BrowserMode::DELETE) {
         const std::vector<const BrowserItem*> doomed = s.delete_targets();
@@ -333,7 +335,8 @@ void FileBrowserModule::draw(Canvas& c, int x, int y, const FileBrowserState& s,
         hint      = key_hint(c, "SEL+A=RENAME SEL+B=DEL SEL+R=NEW");
         hintColor = t.textParam;
     }
-    c.text(hint, x + 10, barY1 + TEXT_PADDING, hintColor);
+    // Clipped to the bar: the clipboard's readout after PASTE has no fixed length.
+    c.text(Canvas::clip_text(hint, (WIDTH - 20 + CHAR_SPACING) / CHAR_W), x + 10, barY1 + TEXT_PADDING, hintColor);
 
     // Head-clipped: the end of the path says where you are.
     const std::string path = Canvas::clip_text_head(s.currentDirectory, PATH_COLS);

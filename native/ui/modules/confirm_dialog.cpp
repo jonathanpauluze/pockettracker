@@ -12,7 +12,6 @@ namespace {
 // The fill; the border grows outward from it (helpers.h).
 constexpr int BOX_W = 260;
 constexpr int BOX_H = 55;
-constexpr int BOX_X = (DESIGN_W - BOX_W) / 2;
 constexpr int BOX_Y = (DESIGN_H - BOX_H) / 2;
 
 // Two lines a fixed distance apart, the pair centred.
@@ -44,14 +43,17 @@ void draw_confirm_box(Canvas& c, const std::string& question, const Theme& t) {
     const std::string title       = c.cased(question);
     const std::string instruction = key_hint(c, "A=YES  B=NO");
 
-    draw_modal_box(c, BOX_X, BOX_Y, BOX_W, BOX_H, t);
-
     const int titleW = c.text_width(title);
     const int instrW = c.text_width(instruction);
 
-    c.text(title, BOX_X + (BOX_W - titleW) / 2, BOX_Y + DLG_TITLE_Y, t.textTitle);
+    // As wide as BOX_W, or as its longest line and a margin (CONTROLS = M8's "EDIT=YES OPT=NO").
+    const int w = std::max(BOX_W, std::max(titleW, instrW) + 2 * CHAR_W);
+    const int x = (DESIGN_W - w) / 2;
+    draw_modal_box(c, x, BOX_Y, w, BOX_H, t);
+
+    c.text(title, x + (w - titleW) / 2, BOX_Y + DLG_TITLE_Y, t.textTitle);
     // ⚠️ The YES line takes TXT VALUE, the one ink role bright in every palette.
-    c.text(instruction, BOX_X + (BOX_W - instrW) / 2, BOX_Y + DLG_INSTR_Y, t.textValue);
+    c.text(instruction, x + (w - instrW) / 2, BOX_Y + DLG_INSTR_Y, t.textValue);
 }
 
 std::vector<const char*> confirm_dialog_note(ConfirmDialogState::Kind kind) {
