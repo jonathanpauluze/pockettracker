@@ -52,7 +52,7 @@ Portrait2Label label_for(Button b, bool m8) {
     if (m8) {
         switch (b) {
             case Button::A:       return {"Edit",   false, false};
-            case Button::B:       return {"Option", false, false};
+            case Button::B:       return {"Opt",    false, false};
             case Button::L_SHIFT: return {"Shift",  false, false};
             case Button::START:   return {"Play",   false, false};
             case Button::SELECT:  return {"Help",   false, false};
@@ -136,6 +136,62 @@ void PortraitSkin::draw_chrome(SDL_Renderer* r, const Skin& skin, uint32_t inner
     skin.draw(r, SkinPiece::ButtonBacking, to_sdl(geom_.buttons));
 }
 
+namespace {
+
+// One corner of `r`×`r` at (cx, cy), the square's corner on the circle's far side; `dx`, `dy` (±1) point
+// from that corner into the square. Paints, row by row, what lies outside the quarter circle — so the
+// corner reads round as the art's well corners do. `plate`: with the backing's plate, else black.
+void round_corner(SDL_Renderer* r, const Skin& skin, int cx, int cy, int dx, int dy, int rad, bool plate) {
+    for (int row = 0; row < rad; ++row) {
+        // Distance from the circle's centre row, through the pixel's middle.
+        const float yc   = static_cast<float>(rad) - (static_cast<float>(row) + 0.5f);
+        const float span = static_cast<float>(rad) - std::sqrt(std::max(0.0f, static_cast<float>(rad * rad) - yc * yc));
+        const int   w    = static_cast<int>(std::lround(span));
+        if (w <= 0) continue;
+        const int y = dy > 0 ? cy + row : cy - 1 - row;
+        const int x = dx > 0 ? cx : cx - w;
+        const SDL_Rect line{x, y, w, 1};
+        if (plate) {
+            skin.draw_part(r, SkinPiece::ButtonBacking, 0.03f, 0.28f, 0.2f, 0.18f, line);
+        } else {
+            SDL_SetRenderDrawColor(r, 0, 0, 0, 255);
+            SDL_RenderFillRect(r, &line);
+        }
+    }
+}
+
+}  // namespace
+
+// M8: the backing's well is cut for PT's top row (L Shift, R Shift), and HELP fills only its first
+// slot. The rest of that row is covered with the plate itself, out to the cluster's top and right
+// edges so it joins the frame; then the four corners the cover makes are rounded like the art's.
+void PortraitSkin::draw_m8_cover(SDL_Renderer* r, const Skin& skin) const {
+    const tl::ButtonRect* help = nullptr;
+    const tl::ButtonRect* edit = nullptr;
+    for (int i = 0; i < buttons_.count; ++i) {
+        if (buttons_.r[i].button == Button::SELECT) help = &buttons_.r[i];
+        if (buttons_.r[i].button == Button::A) edit = &buttons_.r[i];
+    }
+    if (help == nullptr || edit == nullptr) return;
+
+    const int ox     = geom_.buttons.x;
+    const int oy     = geom_.buttons.y;
+    const int left   = ox + help->x + help->w;     // HELP's right edge: the cover's left
+    const int bottom = oy + help->y + help->h;     // row 0's bottom: the cover's
+    const int top    = oy + help->y;               // the well's top
+    const int right  = ox + edit->x + edit->w;     // the well's right
+    const SDL_Rect cover{left, oy, ox + geom_.buttons.w - left, bottom - oy};
+    skin.draw_part(r, SkinPiece::ButtonBacking, 0.03f, 0.28f, 0.2f, 0.18f, cover);
+
+    // The art's corner radius, as a share of the backing's width.
+    const int rad = std::max(2, static_cast<int>(std::lround(geom_.buttons.w * 0.014f)));
+    round_corner(r, skin, left, top, -1, +1, rad, /*plate=*/true);      // HELP's top right
+    round_corner(r, skin, left, bottom, +1, -1, rad, /*plate=*/false);  // the cover's bottom left (HELP/↑)
+    round_corner(r, skin, left, bottom, -1, -1, rad, /*plate=*/true);   // HELP's bottom right
+    round_corner(r, skin, left, bottom, +1, +1, rad, /*plate=*/true);   // ↑'s top left
+    round_corner(r, skin, right, bottom, -1, +1, rad, /*plate=*/true);  // EDIT's top right
+}
+
 void PortraitSkin::draw_buttons(SDL_Renderer* r, const Skin& skin, Font& font,
                                 const SdlInput& input, const pt::ui::StickyButtons& sticky) const {
     if (!active_) return;
@@ -152,6 +208,11 @@ void PortraitSkin::draw_buttons(SDL_Renderer* r, const Skin& skin, Font& font,
     // chrome art is finished and must not be multiplied.
     const uint32_t ink   = ink_rgb();
     const bool     tinted = chromeless();
+
+    // M8: the backing's well is cut for PT's top row (L Shift, R Shift) and HELP fills only its first
+    // slot. The rest is covered with the plate itself, out to the cluster's top and right edges so it
+    // joins the frame there. A plain patch of plate from the backing's left side (row 1, slot 0).
+    if (m8_ && !tinted) draw_m8_cover(r, skin);
 
     for (int i = 0; i < buttons_.count; ++i) {
         const tl::ButtonRect& br = buttons_.r[i];

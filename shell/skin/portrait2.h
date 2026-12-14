@@ -113,6 +113,9 @@ private:
 
     bool active_ = false;
     bool m8_     = false;
+
+    // CONTROLS = M8: plate over the top row's unused well (portrait2.cpp).
+    void draw_m8_cover(SDL_Renderer* r, const Skin& skin) const;
     int  outW_   = 0;
     int  outH_   = 0;
 

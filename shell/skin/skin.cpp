@@ -1,4 +1,5 @@
 #include "skin/skin.h"
+#include <algorithm>
 
 #include "skin/assets.h"
 #include "skin/image.h"
@@ -109,6 +110,15 @@ void Skin::draw(SDL_Renderer* renderer, SkinPiece p, const SDL_Rect& dst) const 
     const SkinTexture& t = pieces_[static_cast<int>(p)];
     if (t.tex == nullptr) return;
     SDL_RenderCopy(renderer, t.tex, nullptr, &dst);
+}
+
+void Skin::draw_part(SDL_Renderer* renderer, SkinPiece p, float fx, float fy, float fw, float fh,
+                     const SDL_Rect& dst) const {
+    const SkinTexture& t = pieces_[static_cast<int>(p)];
+    if (t.tex == nullptr) return;
+    const SDL_Rect src{static_cast<int>(fx * t.width), static_cast<int>(fy * t.height),
+                       std::max(1, static_cast<int>(fw * t.width)), std::max(1, static_cast<int>(fh * t.height))};
+    SDL_RenderCopy(renderer, t.tex, &src, &dst);
 }
 
 void Skin::draw_tinted(SDL_Renderer* renderer, SkinPiece p, const SDL_Rect& dst, uint32_t rgb) const {

@@ -61,6 +61,10 @@ public:
     // Scaled, alpha-blended; a no-op for a piece that did not load.
     void draw(SDL_Renderer* renderer, SkinPiece p, const SDL_Rect& dst) const;
 
+    // A part of the piece, `src` in fractions of its size (0..1), scaled onto `dst`.
+    void draw_part(SDL_Renderer* renderer, SkinPiece p, float fx, float fy, float fw, float fh,
+                   const SDL_Rect& dst) const;
+
     // Multiplied by `rgb` (the live theme's ink); the colour mod is reset after the blit.
     void draw_tinted(SDL_Renderer* renderer, SkinPiece p, const SDL_Rect& dst, uint32_t rgb) const;
 
