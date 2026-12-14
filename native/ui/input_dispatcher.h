@@ -18,6 +18,7 @@
 #include "ui/clipboard.h"
 #include "ui/cursor.h"
 #include "ui/dispatch/gesture.h"
+#include "ui/m8_mapper.h"      // M8Context
 #include "ui/grid_cursor.h"
 #include "ui/overlays.h"
 #include "ui/song_pointer.h"     // NAV = SONG — the ctor clamps the pointer onto a real cell
@@ -171,6 +172,15 @@ class InputDispatcher {
     void on_r_held(bool down);
     // Another button went down while R is held: a combo, so this hold never learns.
     void on_r_combo_press();
+
+    // MIDI learn's half of R, alone: LAYOUT = M8 learns on OPTION ("hold OPTION, turn a knob").
+    void on_learn_held(bool down);
+    void on_learn_cancel();
+    // R's other half, alone: the navigation map's cursor and the screens hint (M8: SHIFT).
+    void on_nav_held(bool down) { s_.rHeld = down; }
+
+    // Where LAYOUT = M8's few place-dependent gestures stand (ui/m8_mapper.h).
+    M8Context m8_context() const;
 
     // R came up first: the chord's changes stand.
     void on_r_combo_commit();

@@ -253,14 +253,30 @@ void InputDispatcher::run_mapped_cc_dirty() {
 // ─── MIDI learn — hold R, turn a knob ────────────────────────────────────────────────────────────
 
 void InputDispatcher::on_r_held(bool down) {
-    s_.rHeld       = down;
+    s_.rHeld = down;
+    on_learn_held(down);
+}
+
+void InputDispatcher::on_learn_held(bool down) {
     rAloneSinceMs_ = down ? now_ms_ : -1;
     if (!down) host_.set_midi_learn_armed(false);   // at once; arming waits for `set_now`
 }
 
-void InputDispatcher::on_r_combo_press() {
+void InputDispatcher::on_r_combo_press() { on_learn_cancel(); }
+
+void InputDispatcher::on_learn_cancel() {
     rAloneSinceMs_ = -1;
     host_.set_midi_learn_armed(false);
+}
+
+M8Context InputDispatcher::m8_context() const {
+    const bool bare = top_overlay(s_) == nullptr;
+    M8Context c;
+    c.selection = bare && s_.selection.active;
+    c.song      = bare && s_.currentScreen == ScreenType::SONG;
+    c.browser   = bare && s_.currentScreen == ScreenType::FILE_BROWSER;
+    c.keyboard  = s_.qwerty.isOpen;
+    return c;
 }
 
 songcore::MapTarget InputDispatcher::map_target() const {

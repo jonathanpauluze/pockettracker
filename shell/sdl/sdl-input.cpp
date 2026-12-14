@@ -264,6 +264,7 @@ ButtonMods SdlInput::mods_now() const {
     m.l      = held_[static_cast<size_t>(Button::L_SHIFT)];
     m.r      = held_[static_cast<size_t>(Button::R_SHIFT)];
     m.select = held_[static_cast<size_t>(Button::SELECT)];
+    m.left   = held_[static_cast<size_t>(Button::DPAD_LEFT)];
     return m;
 }
 

@@ -73,6 +73,8 @@ inline bool button_from_name(const char* name, Button& out) {
 // the end of the frame. Key repeats snapshot their own.
 struct ButtonMods {
     bool a = false, b = false, l = false, r = false, select = false;
+    // The D-pad's LEFT: LAYOUT = M8's LEFT+PLAY (ui/m8_mapper.h). The PT mapper never reads it.
+    bool left = false;
 };
 
 struct ButtonEvent {
