@@ -73,7 +73,7 @@ bool remap_usable(const ButtonBindings& map, bool m8) {
 
 std::vector<Button> remap_unset(const ButtonBindings& map, bool m8) {
     std::vector<Button> out;
-    for (int i = 0; i < remap_asked_count(m8); ++i)
+    for (int i = 0; i < remap_order_count(m8); ++i)
         if (const Button b = remap_order(i, m8); remap_inputs(map, b).empty()) out.push_back(b);
     return out;
 }

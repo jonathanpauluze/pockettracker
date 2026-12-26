@@ -18,12 +18,10 @@ inline constexpr int DEVICE       = 0;
 inline constexpr int REMAP        = 1;
 inline constexpr int RESET        = 2;
 inline constexpr int FIRST_BUTTON = 3;
-inline constexpr int COUNT        = FIRST_BUTTON + REMAP_ORDER_COUNT;
+inline constexpr int count(bool m8) { return FIRST_BUTTON + remap_order_count(m8); }
 }  // namespace buttons_row
 
-inline bool on_buttons_table(int row) {
-    return row >= buttons_row::FIRST_BUTTON && row < buttons_row::COUNT;
-}
+inline bool on_buttons_table(int row) { return row >= buttons_row::FIRST_BUTTON; }
 inline Button buttons_row_button(int row, bool m8) { return remap_order(row - buttons_row::FIRST_BUTTON, m8); }
 
 // Column 0 is the label; MAIN and ALT in the table, one cell above it.

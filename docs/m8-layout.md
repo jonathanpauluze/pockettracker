@@ -175,7 +175,8 @@ DEFAULT. Each keeps its own map, so switching never loses either.
 - **REMAP** asks for the D-pad, EDIT, OPTION, SHIFT, PLAY and HELP in turn. Press the new **EDIT** within 10 seconds to
   keep the map; **OPTION**, or nothing, brings the old one back.
 - **PLAY + HELP** cancels while the app waits for a key.
-- **EXTRA** is not asked for. Set it on its own row; what it does is chosen in `config.json`, below.
+- **EXTRA** is not on the list: its key and its action are set in `config.json`, below. A key it has can be given to
+  another button without a question.
 - The D-pad, EDIT, OPTION and SHIFT always keep at least one key.
 
 The maps are saved in `settings.json` and win over the bindings below until RESET.

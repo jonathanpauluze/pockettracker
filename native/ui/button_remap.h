@@ -33,16 +33,16 @@ inline constexpr Button REMAP_ORDER[] = {
 inline constexpr int REMAP_ORDER_COUNT = static_cast<int>(sizeof(REMAP_ORDER) / sizeof(REMAP_ORDER[0]));
 static_assert(REMAP_ORDER_COUNT == static_cast<int>(Button::COUNT));
 
-// …and under CONTROLS = M8.
-inline constexpr Button M8_REMAP_ORDER[REMAP_ORDER_COUNT] = {
+// …and under CONTROLS = M8. ⚠️ Not EXTRA: the M8 has no such button, and it does nothing until config.json
+// gives it an action, so it is that file's alone. The maps still carry it.
+inline constexpr Button M8_REMAP_ORDER[] = {
     Button::DPAD_UP, Button::DPAD_DOWN, Button::DPAD_LEFT, Button::DPAD_RIGHT, M8_EDIT,
-    M8_OPTION,       M8_SHIFT,          M8_PLAY,           M8_HELP,            M8_EXTRA,
+    M8_OPTION,       M8_SHIFT,          M8_PLAY,           M8_HELP,
 };
-inline constexpr Button remap_order(int i, bool m8) { return m8 ? M8_REMAP_ORDER[i] : REMAP_ORDER[i]; }
+inline constexpr int M8_REMAP_ORDER_COUNT = static_cast<int>(sizeof(M8_REMAP_ORDER) / sizeof(M8_REMAP_ORDER[0]));
 
-// How many of them REMAP asks for. ⚠️ Not EXTRA, the last: the M8 has no such button, and it does
-// nothing until config.json gives it an action.
-inline constexpr int remap_asked_count(bool m8) { return m8 ? REMAP_ORDER_COUNT - 1 : REMAP_ORDER_COUNT; }
+inline constexpr Button remap_order(int i, bool m8) { return m8 ? M8_REMAP_ORDER[i] : REMAP_ORDER[i]; }
+inline constexpr int    remap_order_count(bool m8) { return m8 ? M8_REMAP_ORDER_COUNT : REMAP_ORDER_COUNT; }
 
 // "UP", "A", "SELECT"; under M8 "EDIT", "HELP".
 const char* remap_button_label(Button b, bool m8);
@@ -63,7 +63,7 @@ Button remap_owner(const ButtonBindings& map, const std::string& name);
 // is not whole is not used.
 bool remap_usable(const ButtonBindings& map, bool m8);
 
-// The buttons with no input, in order. Not EXTRA, which may well have none.
+// The buttons with no input, in order. Not the M8's EXTRA, which may well have none.
 std::vector<Button> remap_unset(const ButtonBindings& map, bool m8);
 
 // `name` onto `b`'s MAIN (slot 0) or ALT (slot 1), taken from whoever has it. Already on `b`'s other

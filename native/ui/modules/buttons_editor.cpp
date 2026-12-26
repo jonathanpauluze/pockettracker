@@ -41,7 +41,7 @@ void ButtonsModule::draw(Canvas& c, int x, int y, const ButtonsState& s) const {
     c.label("MAIN", x + MAIN_X, headerY, header_color(column, 1, 1, t));
     c.label("ALT", x + ALT_X, headerY, header_color(column, 2, 2, t));
 
-    for (int row = buttons_row::FIRST_BUTTON; row < buttons_row::COUNT; ++row) {
+    for (int row = buttons_row::FIRST_BUTTON; row < buttons_row::count(s.m8); ++row) {
         const Button b      = buttons_row_button(row, s.m8);
         const auto&  inputs = remap_inputs(s.map, b);
         draw_cell_label(c, remap_button_label(b, s.m8), x + NAME_X, text_y(row), s.cursorRow == row, t);
@@ -91,7 +91,7 @@ void draw_button_remap(Canvas& c, const ButtonRemapState& s, const Theme& t) {
     }
 
     if (s.mode == ButtonRemapState::Mode::WALK)
-        line(0, device + " " + std::to_string(s.step + 1) + "/" + std::to_string(remap_asked_count(s.m8)), t.textTitle);
+        line(0, device + " " + std::to_string(s.step + 1) + "/" + std::to_string(remap_order_count(s.m8)), t.textTitle);
     else
         line(0, device + (s.slot == 0 ? " MAIN" : " ALT"), t.textTitle);
     line(2, s.device == RemapDevice::KEYBOARD ? "PRESS A KEY FOR" : "PRESS A BUTTON FOR", t.textParam);

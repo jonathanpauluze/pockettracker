@@ -350,7 +350,7 @@ inline void midi_map_step(AppState& s, int dr, int dc) {
 // The column is carried down the table; the rows above it have one cell.
 inline void buttons_step(AppState& s, int dr, int dc) {
     CursorPosition& c = s.buttonsCursor;
-    if (dr) c.row = wrap_step(c.row, dr, buttons_row::COUNT);
+    if (dr) c.row = wrap_step(c.row, dr, buttons_row::count(s.settings.m8Controls));
     c.column = std::clamp(c.column + dc, 1, buttons_max_column(c.row));
 }
 

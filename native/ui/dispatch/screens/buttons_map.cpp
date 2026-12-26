@@ -41,6 +41,8 @@ void InputDispatcher::enter_buttons() {
     if (!remap_device_here(s_, s_.buttons.device))
         s_.buttons.device = remap_device_here(s_, RemapDevice::KEYBOARD) ? RemapDevice::KEYBOARD
                                                                           : RemapDevice::GAMEPAD;
+    // CONTROLS may have changed since: the M8's list is shorter.
+    s_.buttonsCursor.row = std::min(s_.buttonsCursor.row, buttons_row::count(s_.settings.m8Controls) - 1);
     go_to_screen(s_, {ScreenType::BUTTONS, s_.previousColumn});
 }
 
@@ -55,7 +57,7 @@ void InputDispatcher::buttons_action() {
     if (row == buttons_row::REMAP) {
         r.draft = ButtonBindings{};
         r.step  = 0;
-        // EXTRA is not asked for: it keeps what it has, less what the others take.
+        // EXTRA is not on the list: it keeps what it has, less what the others take.
         if (s_.settings.m8Controls) r.draft[M8_EXTRA] = remap_inputs(buttons_in_force(s_, r.device), M8_EXTRA);
         remap_listen(Mode::WALK);
     } else if (on_buttons_table(row)) {
@@ -94,7 +96,7 @@ void InputDispatcher::buttons_leave() {
         for (const Button b : unset) names += (names.empty() ? "" : ", ") + std::string(remap_button_label(b, m8));
         // The cursor is where YES leaves it.
         s_.buttons.device = d;
-        for (int i = 0; i < REMAP_ORDER_COUNT; ++i)
+        for (int i = 0; i < remap_order_count(m8); ++i)
             if (remap_order(i, m8) == unset[0]) s_.buttonsCursor = {buttons_row::FIRST_BUTTON + i, 1};
         s_.confirm.open(ConfirmDialogState::Kind::BUTTONS_UNSET);
         s_.confirm.lines = {names, "GO BACK AND SET THEM?"};
@@ -154,7 +156,7 @@ void InputDispatcher::remap_answer(const std::string& name) {
         }
         r.note.clear();
         remap_put(r.draft, r.asked(), 0, name);
-        if (++r.step < remap_asked_count(r.m8)) return;
+        if (++r.step < remap_order_count(r.m8)) return;
         r.step         = 0;
         r.mode         = Mode::TRIAL;
         remapTrialEnd_ = now_ms_ + ButtonRemapState::TRIAL_MS;
@@ -165,7 +167,8 @@ void InputDispatcher::remap_answer(const std::string& name) {
 
     ButtonBindings map   = buttons_in_force(s_, r.device);
     const Button   owner = remap_owner(map, name);
-    if (owner == Button::COUNT || owner == r.target) {
+    // The M8's EXTRA is not on the list, so there is nothing to ask about.
+    if (owner == Button::COUNT || owner == r.target || (r.m8 && owner == M8_EXTRA)) {
         remap_put(map, r.target, r.slot, name);
         r.mode = Mode::OFF;
         remap_save(std::move(map));
