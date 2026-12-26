@@ -513,6 +513,8 @@ class FrameLoop {
     bool midiThru;
 
     Uint64 lastStatus = 0;
+    bool      loggedPlaying = false;   // what the last status line said
+    long long loggedLate    = -1;
 
     // The red status lines as last logged, so each failure is written once.
     std::string loggedStatus, loggedBrowserStatus;
@@ -1012,6 +1014,7 @@ void FrameLoop::handle_sdl_event(const SDL_Event& e, Uint64 now) {
 void FrameLoop::reopen_audio_if_lost(Uint64 now) {
     const bool owed = bg.audioClosed && (!bg.backgrounded || bg.playingInBackground);
     if ((owed || audio.deviceLost()) && now >= audioReopenMs) {
+        const std::string wasOn = audio.outputName();
         audio.closeStream();
         // ⚠️ Owed until an open succeeds: a backend's lost-device report is spent by the attempt.
         bg.audioClosed = true;
@@ -1020,7 +1023,9 @@ void FrameLoop::reopen_audio_if_lost(Uint64 now) {
             derive_midi_auto_offset(audio, engineRef, state);
             host.set_midi_offset_ms(ui::midi_offset_in_force(state.settings, state.midiAutoOffsetMs));
             std::printf("audio:   device reopened\n");
-            if (reopenFailing) {
+            if (const std::string on = audio.outputName(); on != wasOn) {
+                set_audio_out_status(state, on.empty() ? "BUILT-IN" : on, true);
+            } else if (reopenFailing) {
                 state.statusMessage = "AUDIO OUTPUT OPENED";
                 state.statusSuccess = true;
             }
@@ -1218,6 +1223,11 @@ void FrameLoop::log_failed_status() {
 void FrameLoop::print_status(Uint64 now) {
     if (!cfg.console || now - lastStatus < 1000) return;
     lastStatus = now;
+    const bool      playing = host.is_playing();
+    const long long late    = engineRef.getBlockTiming().lateBlocks;
+    if (!cfg.consoleIsTerminal && playing == loggedPlaying && late == loggedLate) return;
+    loggedPlaying = playing;
+    loggedLate    = late;
     print_status_line(host, engineRef, state, counts);
 }
 
