@@ -243,10 +243,12 @@ void load_settings_and_config(ui::FileSystem& filesystem, ui::AppState& state, S
 
     // What BUTTON REMAP shows until something is changed there, and goes back to on RESET.
     for (const ui::RemapDevice d : {ui::RemapDevice::KEYBOARD, ui::RemapDevice::GAMEPAD}) {
-        state.buttons.base[static_cast<int>(d)] = input.bindings(d);
-        if (!ui::remap_saved(state, d)) continue;
-        input.set_bindings(d, ui::buttons_in_force(state, d));
-        std::printf("buttons: %s map from settings.json\n", ui::remap_device_name(d));
+        for (const bool m8 : {false, true}) {
+            (m8 ? state.buttons.baseM8 : state.buttons.base)[static_cast<int>(d)] = input.bindings(d, m8);
+            if (!ui::remap_saved(state, d, m8)) continue;
+            input.set_bindings(d, m8, ui::buttons_in_force(state, d, m8));
+            std::printf("buttons: %s%s map from settings.json\n", m8 ? "M8 " : "", ui::remap_device_name(d));
+        }
     }
 
     // Saved skin id and overlay name → the indices SETTINGS edits (unknown → DARK / OFF).
@@ -942,7 +944,7 @@ void FrameLoop::handle_input(Uint64 now) {
     if (state.buttons.revision != buttonsRevision || listening != buttonsListened) {
         if (state.buttons.revision != buttonsRevision)
             for (const ui::RemapDevice d : {ui::RemapDevice::KEYBOARD, ui::RemapDevice::GAMEPAD})
-                input.set_bindings(d, ui::buttons_in_force(state, d));
+                for (const bool m8 : {false, true}) input.set_bindings(d, m8, ui::buttons_in_force(state, d, m8));
         buttonsRevision = state.buttons.revision;
         buttonsListened = listening;
         input.release_held();

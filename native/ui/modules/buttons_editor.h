@@ -12,7 +12,7 @@
 
 namespace pt::ui {
 
-// The rows; from FIRST_BUTTON on, one per button in REMAP_ORDER.
+// The rows; from FIRST_BUTTON on, one per button in `remap_order`.
 namespace buttons_row {
 inline constexpr int DEVICE       = 0;
 inline constexpr int REMAP        = 1;
@@ -24,7 +24,7 @@ inline constexpr int COUNT        = FIRST_BUTTON + REMAP_ORDER_COUNT;
 inline bool on_buttons_table(int row) {
     return row >= buttons_row::FIRST_BUTTON && row < buttons_row::COUNT;
 }
-inline Button buttons_row_button(int row) { return REMAP_ORDER[row - buttons_row::FIRST_BUTTON]; }
+inline Button buttons_row_button(int row, bool m8) { return remap_order(row - buttons_row::FIRST_BUTTON, m8); }
 
 // Column 0 is the label; MAIN and ALT in the table, one cell above it.
 inline int buttons_max_column(int row) { return on_buttons_table(row) ? 2 : 1; }
@@ -32,6 +32,7 @@ inline int buttons_max_column(int row) { return on_buttons_table(row) ? 2 : 1; }
 struct ButtonsState {
     const ButtonBindings& map;   // the one in force
     RemapDevice device       = RemapDevice::KEYBOARD;
+    bool        m8           = false;   // CONTROLS = M8's map
     bool        choice       = false;   // both devices are here
     bool        custom       = false;   // changed in the app
     int         cursorRow    = 0;

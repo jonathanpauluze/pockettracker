@@ -42,9 +42,9 @@ void ButtonsModule::draw(Canvas& c, int x, int y, const ButtonsState& s) const {
     c.label("ALT", x + ALT_X, headerY, header_color(column, 2, 2, t));
 
     for (int row = buttons_row::FIRST_BUTTON; row < buttons_row::COUNT; ++row) {
-        const Button b      = buttons_row_button(row);
+        const Button b      = buttons_row_button(row, s.m8);
         const auto&  inputs = remap_inputs(s.map, b);
-        draw_cell_label(c, remap_button_label(b), x + NAME_X, text_y(row), s.cursorRow == row, t);
+        draw_cell_label(c, remap_button_label(b, s.m8), x + NAME_X, text_y(row), s.cursorRow == row, t);
         for (int slot = 0; slot < 2; ++slot) {
             const size_t i     = static_cast<size_t>(slot);
             const bool   on    = s.cursorRow == row && s.cursorColumn == slot + 1;
@@ -84,18 +84,18 @@ void draw_button_remap(Canvas& c, const ButtonRemapState& s, const Theme& t) {
     const std::string device = remap_device_name(s.device);
     if (s.mode == ButtonRemapState::Mode::TRIAL) {
         line(0, "KEEP THE NEW BUTTONS?", t.textTitle);
-        line(2, "PRESS THE NEW A TO KEEP", t.textParam);
-        line(3, "B GOES BACK TO THE OLD", t.textParam);
+        line(2, s.m8 ? "PRESS THE NEW EDIT TO KEEP" : "PRESS THE NEW A TO KEEP", t.textParam);
+        line(3, s.m8 ? "OPTION: BACK TO THE OLD" : "B GOES BACK TO THE OLD", t.textParam);
         line(5, "BACK TO THE OLD IN " + std::to_string(s.secondsLeft), t.textValue);
         return;
     }
 
     if (s.mode == ButtonRemapState::Mode::WALK)
-        line(0, device + " " + std::to_string(s.step + 1) + "/" + std::to_string(REMAP_ORDER_COUNT), t.textTitle);
+        line(0, device + " " + std::to_string(s.step + 1) + "/" + std::to_string(remap_asked_count(s.m8)), t.textTitle);
     else
         line(0, device + (s.slot == 0 ? " MAIN" : " ALT"), t.textTitle);
     line(2, s.device == RemapDevice::KEYBOARD ? "PRESS A KEY FOR" : "PRESS A BUTTON FOR", t.textParam);
-    line(3, remap_button_label(s.asked()), t.textValue);
+    line(3, remap_button_label(s.asked(), s.m8), t.textValue);
     if (!s.note.empty()) line(4, s.note, t.textTitle);
     if (!s.cancelHint.empty()) line(6, s.cancelHint + ": CANCEL", t.textEmpty);
 }

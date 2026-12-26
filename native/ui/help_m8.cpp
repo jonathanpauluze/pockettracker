@@ -181,6 +181,10 @@ constexpr Override OVERRIDES[] = {
     // The confirm box grows to fit; one space between is enough.
     {"A=YES  B=NO", "EDIT=YES OPT=NO"},
     {"A=OPN B=BCK R+\xE2\x86\x90=UP R+\xE2\x86\x91\xE2\x86\x93=SRT", "EDIT=OPN OPT=BCK SHIFT+\xE2\x86\x90=UP"},
+    // BUTTON REMAP: EXTRA is not asked for.
+    {"Asks for all ten buttons,", "Asks for all but EXTRA,"},
+    {"the new A within 10 seconds to", "the new EDIT within 10 seconds to"},
+    {"The D-PAD, A, B and R always", "The D-PAD, EDIT, OPT and SHIFT always"},
     // CONTROLS describes both.
     {"DEFAULT: A, B, L, R and SELECT.", "DEFAULT: A, B, L, R and SELECT."},
     // The guide's own lines, written short where the rule runs over the width.

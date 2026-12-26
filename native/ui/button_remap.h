@@ -6,6 +6,9 @@
 //
 // Three maps, the first one that exists in force: the one on trial, the one saved in settings.json, and
 // the base (the defaults as config.json edited them). ⚠️ config.json is never written.
+//
+// CONTROLS = M8 has maps of its own, over the same slots by their M8 names (ui/m8_mapper.h). `m8` below
+// says whose. The screen shows and changes the maps of the CONTROLS in force.
 
 #include "ui/input_config.h"
 
@@ -30,11 +33,22 @@ inline constexpr Button REMAP_ORDER[] = {
 inline constexpr int REMAP_ORDER_COUNT = static_cast<int>(sizeof(REMAP_ORDER) / sizeof(REMAP_ORDER[0]));
 static_assert(REMAP_ORDER_COUNT == static_cast<int>(Button::COUNT));
 
-// "UP", "A", "SELECT".
-const char* remap_button_label(Button b);
+// …and under CONTROLS = M8.
+inline constexpr Button M8_REMAP_ORDER[REMAP_ORDER_COUNT] = {
+    Button::DPAD_UP, Button::DPAD_DOWN, Button::DPAD_LEFT, Button::DPAD_RIGHT, M8_EDIT,
+    M8_OPTION,       M8_SHIFT,          M8_PLAY,           M8_HELP,            M8_EXTRA,
+};
+inline constexpr Button remap_order(int i, bool m8) { return m8 ? M8_REMAP_ORDER[i] : REMAP_ORDER[i]; }
+
+// How many of them REMAP asks for. ⚠️ Not EXTRA, the last: the M8 has no such button, and it does
+// nothing until config.json gives it an action.
+inline constexpr int remap_asked_count(bool m8) { return m8 ? REMAP_ORDER_COUNT - 1 : REMAP_ORDER_COUNT; }
+
+// "UP", "A", "SELECT"; under M8 "EDIT", "HELP".
+const char* remap_button_label(Button b, bool m8);
 
 // ⚠️ Without one of these nobody gets back to SETTINGS to put it right: they always keep an input.
-bool remap_essential(Button b);
+bool remap_essential(Button b, bool m8);
 
 // An input as printed: "leftshoulder" is L1. A key's name in capitals.
 std::string remap_input_label(RemapDevice d, const std::string& name);
@@ -47,10 +61,10 @@ Button remap_owner(const ButtonBindings& map, const std::string& name);
 
 // Every button listed, the essential ones with an input, and no input on two buttons. A saved map that
 // is not whole is not used.
-bool remap_usable(const ButtonBindings& map);
+bool remap_usable(const ButtonBindings& map, bool m8);
 
-// The buttons with no input, in order.
-std::vector<Button> remap_unset(const ButtonBindings& map);
+// The buttons with no input, in order. Not EXTRA, which may well have none.
+std::vector<Button> remap_unset(const ButtonBindings& map, bool m8);
 
 // `name` onto `b`'s MAIN (slot 0) or ALT (slot 1), taken from whoever has it. Already on `b`'s other
 // slot, the two change places.
@@ -95,6 +109,7 @@ struct ButtonRemapState {
 
     // The defaults as config.json edited them, all ten listed. Set once by the shell.
     ButtonBindings base[REMAP_DEVICE_COUNT];
+    ButtonBindings baseM8[REMAP_DEVICE_COUNT];
 
     // Raised whenever the maps in force change; the shell compares it.
     int revision = 0;
@@ -103,7 +118,8 @@ struct ButtonRemapState {
     Mode           mode = Mode::OFF;
     Button         target = Button::A;   // CELL
     int            slot = 0;             // CELL: 0 MAIN, 1 ALT
-    int            step = 0;             // WALK: an index into REMAP_ORDER
+    int            step = 0;             // WALK: an index into the order
+    bool           m8 = false;           // whose map it is, for as long as the box is open
     ButtonBindings draft;
     std::string    note;                 // why the last input was refused
     std::string    cancelHint;           // "SPACE + LEFT SHIFT"
@@ -117,7 +133,7 @@ struct ButtonRemapState {
     bool listening() const { return mode == Mode::CELL || mode == Mode::WALK; }
 
     // The button being asked for.
-    Button asked() const { return mode == Mode::WALK ? REMAP_ORDER[step] : target; }
+    Button asked() const { return mode == Mode::WALK ? remap_order(step, m8) : target; }
 };
 
 }  // namespace pt::ui

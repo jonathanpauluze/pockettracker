@@ -61,12 +61,12 @@ public:
     // dropped silently.
     void apply_input_config(const pt::ui::InputConfig& cfg);
 
-    // The live map as config.json names, all ten listed: where BUTTON REMAP starts.
-    pt::ui::ButtonBindings bindings(pt::ui::RemapDevice device) const;
+    // The live map (`m8`: CONTROLS = M8's) as config.json names, all ten listed: where BUTTON REMAP starts.
+    pt::ui::ButtonBindings bindings(pt::ui::RemapDevice device, bool m8) const;
 
     // Replaces a live map (SETTINGS > BTN REMAP). ⚠️ `release_held` with it: a press read through one map
     // and released through the other would stick.
-    void set_bindings(pt::ui::RemapDevice device, const pt::ui::ButtonBindings& map);
+    void set_bindings(pt::ui::RemapDevice device, bool m8, const pt::ui::ButtonBindings& map);
 
     // Lets go of every held button. Unlike `reset` it remembers which triggers are pulled, or one still
     // on its way up would count as a new press.

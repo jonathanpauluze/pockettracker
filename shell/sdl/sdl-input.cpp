@@ -447,30 +447,33 @@ bool SdlInput::raw_input(const SDL_Event& e, RawInput& out) {
     return true;
 }
 
-ButtonBindings SdlInput::bindings(pt::ui::RemapDevice device) const {
+ButtonBindings SdlInput::bindings(pt::ui::RemapDevice device, bool m8) const {
     ButtonBindings out;
     for (auto& slot : out.keys) slot.emplace();
     const auto add = [&](Button b, std::string name) {
         if (!name.empty()) out[b]->push_back(std::move(name));
     };
     if (device == pt::ui::RemapDevice::KEYBOARD)
-        for (const auto& [key, button] : keyMap_) add(button, key_name(key));
+        for (const auto& [key, button] : m8 ? keyMapM8_ : keyMap_) add(button, key_name(key));
     else
-        for (const auto& [pad, button] : padMap_) add(button, pad_name(pad));
+        for (const auto& [pad, button] : m8 ? padMapM8_ : padMap_) add(button, pad_name(pad));
     return out;
 }
 
-void SdlInput::set_bindings(pt::ui::RemapDevice device, const ButtonBindings& map) {
+void SdlInput::set_bindings(pt::ui::RemapDevice device, bool m8, const ButtonBindings& map) {
     const bool keyboard = device == pt::ui::RemapDevice::KEYBOARD;
-    if (keyboard) keyMap_.clear();
-    else          padMap_.clear();
+    auto&      keys     = m8 ? keyMapM8_ : keyMap_;
+    auto&      pads     = m8 ? padMapM8_ : padMap_;
+    if (keyboard) keys.clear();
+    else          pads.clear();
     for (const Button b : pt::ui::REMAP_ORDER) {
         for (const std::string& name : pt::ui::remap_inputs(map, b)) {
             SDL_GameControllerButton pad{};
             const SDL_Keycode key = keyboard ? SDL_GetKeyFromName(name.c_str()) : SDLK_UNKNOWN;
-            if (keyboard && key != SDLK_UNKNOWN)               keyMap_.emplace_back(key, b);
-            else if (!keyboard && pad_from_name(name, pad))    padMap_.emplace_back(pad, b);
-            else std::printf("buttons: %s: \"%s\" is not a name SDL knows - skipped\n", button_name(b), name.c_str());
+            if (keyboard && key != SDLK_UNKNOWN)               keys.emplace_back(key, b);
+            else if (!keyboard && pad_from_name(name, pad))    pads.emplace_back(pad, b);
+            else std::printf("buttons: %s: \"%s\" is not a name SDL knows - skipped\n",
+                             m8 ? pt::ui::m8_button_name(b) : button_name(b), name.c_str());
         }
     }
 }

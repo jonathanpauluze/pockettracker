@@ -55,9 +55,11 @@ void InputDispatcher::buttons_action() {
     if (row == buttons_row::REMAP) {
         r.draft = ButtonBindings{};
         r.step  = 0;
+        // EXTRA is not asked for: it keeps what it has, less what the others take.
+        if (s_.settings.m8Controls) r.draft[M8_EXTRA] = remap_inputs(buttons_in_force(s_, r.device), M8_EXTRA);
         remap_listen(Mode::WALK);
     } else if (on_buttons_table(row)) {
-        r.target = buttons_row_button(row);
+        r.target = buttons_row_button(row, s_.settings.m8Controls);
         r.slot   = s_.buttonsCursor.column == 2 ? 1 : 0;
         remap_listen(Mode::CELL);
     }
@@ -66,13 +68,14 @@ void InputDispatcher::buttons_action() {
 // A+B: the cell's input goes. ALT takes MAIN's place, and on ALT the ones past it go too.
 void InputDispatcher::buttons_clear() {
     if (!on_buttons_table(s_.buttonsCursor.row)) return;
-    const Button   b    = buttons_row_button(s_.buttonsCursor.row);
+    const bool     m8   = s_.settings.m8Controls;
+    const Button   b    = buttons_row_button(s_.buttonsCursor.row, m8);
     const size_t   slot = s_.buttonsCursor.column == 2 ? 1 : 0;
     ButtonBindings map  = buttons_in_force(s_, s_.buttons.device);
     std::vector<std::string>& mine = *map[b];
     if (slot >= mine.size()) return;
-    if (mine.size() == 1 && remap_essential(b)) {
-        set_status(s_, std::string(remap_button_label(b)) + " NEEDS A BUTTON", false);
+    if (mine.size() == 1 && remap_essential(b, m8)) {
+        set_status(s_, std::string(remap_button_label(b, m8)) + " NEEDS A BUTTON", false);
         return;
     }
     if (slot == 0) mine.erase(mine.begin());
@@ -82,16 +85,17 @@ void InputDispatcher::buttons_clear() {
 
 // B asks first where a map made here leaves a button with nothing.
 void InputDispatcher::buttons_leave() {
+    const bool m8 = s_.settings.m8Controls;
     for (const RemapDevice d : {s_.buttons.device, RemapDevice::KEYBOARD, RemapDevice::GAMEPAD}) {
         if (!remap_device_here(s_, d) || !remap_saved(s_, d)) continue;
-        const std::vector<Button> unset = remap_unset(buttons_in_force(s_, d));
+        const std::vector<Button> unset = remap_unset(buttons_in_force(s_, d), m8);
         if (unset.empty()) continue;
         std::string names;
-        for (const Button b : unset) names += (names.empty() ? "" : ", ") + std::string(remap_button_label(b));
+        for (const Button b : unset) names += (names.empty() ? "" : ", ") + std::string(remap_button_label(b, m8));
         // The cursor is where YES leaves it.
         s_.buttons.device = d;
         for (int i = 0; i < REMAP_ORDER_COUNT; ++i)
-            if (REMAP_ORDER[i] == unset[0]) s_.buttonsCursor = {buttons_row::FIRST_BUTTON + i, 1};
+            if (remap_order(i, m8) == unset[0]) s_.buttonsCursor = {buttons_row::FIRST_BUTTON + i, 1};
         s_.confirm.open(ConfirmDialogState::Kind::BUTTONS_UNSET);
         s_.confirm.lines = {names, "GO BACK AND SET THEM?"};
         return;
@@ -104,14 +108,16 @@ void InputDispatcher::buttons_leave() {
 void InputDispatcher::remap_listen(Mode mode) {
     ButtonRemapState& r = s_.buttons;
     r.mode = mode;
+    r.m8   = s_.settings.m8Controls;
     r.note.clear();
 
-    // START+SELECT as they are now; where either has no input, as they were by default.
+    // START+SELECT (the M8's PLAY+HELP, the same slots) as they are now; where either has no input, as
+    // they were by default.
     ButtonBindings cancel[REMAP_DEVICE_COUNT];
     for (int i = 0; i < REMAP_DEVICE_COUNT; ++i) {
         const ButtonBindings& now = buttons_in_force(s_, static_cast<RemapDevice>(i));
         const bool whole = !remap_inputs(now, Button::START).empty() && !remap_inputs(now, Button::SELECT).empty();
-        cancel[i] = whole ? now : r.base[i];
+        cancel[i] = whole ? now : (r.m8 ? r.baseM8 : r.base)[i];
     }
     remapListener_.start(cancel);
 
@@ -141,13 +147,14 @@ void InputDispatcher::remap_answer(const std::string& name) {
     const std::string input = remap_input_label(r.device, name);
 
     if (r.mode == Mode::WALK) {
-        if (const Button owner = remap_owner(r.draft, name); owner != Button::COUNT) {
-            r.note = input + " IS ALREADY " + remap_button_label(owner);
+        const Button owner = remap_owner(r.draft, name);
+        if (owner != Button::COUNT && !(r.m8 && owner == M8_EXTRA)) {
+            r.note = input + " IS ALREADY " + remap_button_label(owner, r.m8);
             return;
         }
         r.note.clear();
         remap_put(r.draft, r.asked(), 0, name);
-        if (++r.step < REMAP_ORDER_COUNT) return;
+        if (++r.step < remap_asked_count(r.m8)) return;
         r.step         = 0;
         r.mode         = Mode::TRIAL;
         remapTrialEnd_ = now_ms_ + ButtonRemapState::TRIAL_MS;
@@ -165,9 +172,9 @@ void InputDispatcher::remap_answer(const std::string& name) {
         return;
     }
 
-    const std::string loser = remap_button_label(owner);
+    const std::string loser = remap_button_label(owner, r.m8);
     const bool        last  = remap_inputs(map, owner).size() == 1;
-    if (last && remap_essential(owner)) {
+    if (last && remap_essential(owner, r.m8)) {
         r.note = input + " IS THE ONLY " + loser;
         return;
     }
@@ -176,7 +183,7 @@ void InputDispatcher::remap_answer(const std::string& name) {
     s_.confirm.open(ConfirmDialogState::Kind::BUTTON_TAKEN);
     s_.confirm.lines = {input + " IS " + loser + " NOW"};
     if (last) s_.confirm.lines.push_back(loser + " WILL HAVE NO BUTTON");
-    s_.confirm.lines.push_back("MOVE IT TO " + std::string(remap_button_label(r.target)) + "?");
+    s_.confirm.lines.push_back("MOVE IT TO " + std::string(remap_button_label(r.target, r.m8)) + "?");
 }
 
 // The question's YES.
@@ -217,22 +224,23 @@ void InputDispatcher::run_remap_clock() {
 // ⚠️ Written now, not at quit: a handheld switched off at the power button never gets there.
 void InputDispatcher::remap_save(ButtonBindings map) {
     // Only where config.json left a button with nothing: that one has to be set before the rest is kept.
-    if (!remap_usable(map)) {
-        for (const Button b : remap_unset(map))
-            if (remap_essential(b)) {
-                set_status(s_, std::string("SET ") + remap_button_label(b) + " FIRST", false);
+    const bool m8 = s_.settings.m8Controls;
+    if (!remap_usable(map, m8)) {
+        for (const Button b : remap_unset(map, m8))
+            if (remap_essential(b, m8)) {
+                set_status(s_, std::string("SET ") + remap_button_label(b, m8) + " FIRST", false);
                 break;
             }
         return;
     }
-    s_.settings.remap[static_cast<int>(s_.buttons.device)] = std::move(map);
+    remap_of(s_.settings, s_.buttons.device, s_.settings.m8Controls) = std::move(map);
     ++s_.buttons.revision;
     const bool ok = save_settings_if_changed(fs_, s_.settings, s_.theme) != SettingsWrite::FAILED;
     set_status(s_, ok ? "BUTTONS SAVED" : "BUTTONS: SAVE FAILED", ok);
 }
 
 void InputDispatcher::remap_reset() {
-    s_.settings.remap[static_cast<int>(s_.buttons.device)] = ButtonBindings{};
+    remap_of(s_.settings, s_.buttons.device, s_.settings.m8Controls) = ButtonBindings{};
     ++s_.buttons.revision;
     const bool ok = save_settings_if_changed(fs_, s_.settings, s_.theme) != SettingsWrite::FAILED;
     set_status(s_, ok ? "BUTTONS RESET" : "BUTTONS: SAVE FAILED", ok);

@@ -318,6 +318,7 @@ MidiMapState midi_map_state(const AppState& s) {
 ButtonsState buttons_state(const AppState& s) {
     ButtonsState bs{buttons_in_force(s, s.buttons.device)};
     bs.device       = s.buttons.device;
+    bs.m8           = s.settings.m8Controls;
     bs.custom       = remap_saved(s, s.buttons.device);
     bs.cursorRow    = s.buttonsCursor.row;
     bs.cursorColumn = s.buttonsCursor.column;

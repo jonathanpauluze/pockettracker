@@ -16,19 +16,20 @@ bool any_in(const std::vector<std::string>& names, const std::vector<std::string
 
 }  // namespace
 
-const char* remap_button_label(Button b) {
+const char* remap_button_label(Button b, bool m8) {
     switch (b) {
         case Button::DPAD_UP:    return "UP";
         case Button::DPAD_DOWN:  return "DOWN";
         case Button::DPAD_LEFT:  return "LEFT";
         case Button::DPAD_RIGHT: return "RIGHT";
-        default:                 return button_name(b);
+        default:                 return m8 ? m8_button_name(b) : button_name(b);
     }
 }
 
-bool remap_essential(Button b) {
-    // R leaves the screens the song is written on; the D-pad, A and B do the rest of the way.
-    return is_dpad(b) || b == Button::A || b == Button::B || b == Button::R_SHIFT;
+bool remap_essential(Button b, bool m8) {
+    // R (the M8's SHIFT) leaves the screens the song is written on; the D-pad, A and B do the rest of
+    // the way.
+    return is_dpad(b) || b == Button::A || b == Button::B || b == (m8 ? M8_SHIFT : Button::R_SHIFT);
 }
 
 std::string remap_input_label(RemapDevice d, const std::string& name) {
@@ -58,10 +59,10 @@ Button remap_owner(const ButtonBindings& map, const std::string& name) {
     return Button::COUNT;
 }
 
-bool remap_usable(const ButtonBindings& map) {
+bool remap_usable(const ButtonBindings& map, bool m8) {
     std::vector<std::string> seen;
     for (const Button b : REMAP_ORDER) {
-        if (!map[b] || (map[b]->empty() && remap_essential(b))) return false;
+        if (!map[b] || (map[b]->empty() && remap_essential(b, m8))) return false;
         for (const std::string& name : *map[b]) {
             if (name.empty() || has(seen, name)) return false;
             seen.push_back(name);
@@ -70,10 +71,10 @@ bool remap_usable(const ButtonBindings& map) {
     return true;
 }
 
-std::vector<Button> remap_unset(const ButtonBindings& map) {
+std::vector<Button> remap_unset(const ButtonBindings& map, bool m8) {
     std::vector<Button> out;
-    for (const Button b : REMAP_ORDER)
-        if (remap_inputs(map, b).empty()) out.push_back(b);
+    for (int i = 0; i < remap_asked_count(m8); ++i)
+        if (const Button b = remap_order(i, m8); remap_inputs(map, b).empty()) out.push_back(b);
     return out;
 }
 

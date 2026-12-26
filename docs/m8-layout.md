@@ -166,6 +166,20 @@ The gestures are the M8's, but the tools are PocketTracker's, so a few things do
 
 ---
 
+## Changing the buttons
+
+**SETTINGS → BTN REMAP** shows and changes the M8 buttons while CONTROLS = M8, and PocketTracker's own while it is
+DEFAULT. Each keeps its own map, so switching never loses either.
+
+- **EDIT** on a cell sets it, **EDIT + OPTION** clears it.
+- **REMAP** asks for the D-pad, EDIT, OPTION, SHIFT, PLAY and HELP in turn. Press the new **EDIT** within 10 seconds to
+  keep the map; **OPTION**, or nothing, brings the old one back.
+- **PLAY + HELP** cancels while the app waits for a key.
+- **EXTRA** is not asked for. Set it on its own row; what it does is chosen in `config.json`, below.
+- The D-pad, EDIT, OPTION and SHIFT always keep at least one key.
+
+The maps are saved in `settings.json` and win over the bindings below until RESET.
+
 ## config.json
 
 CONTROLS = M8 has its own section, so switching never loses either map. It uses the M8 names, with

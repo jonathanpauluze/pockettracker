@@ -438,21 +438,31 @@ inline void scroll_song_to_row(AppState& s, int row) {
 // A status line — the app's or the browser's own — green when `ok`, red otherwise.
 // ── BUTTON REMAP: the maps (ui/button_remap.h) ───────────────────────────────────────────────────
 
-// Was this device's map changed in the app?
-inline bool remap_saved(const AppState& s, RemapDevice d) {
-    return remap_usable(s.settings.remap[static_cast<int>(d)]);
+// The device's map as changed in the app, under either CONTROLS.
+template <class Values> auto& remap_of(Values& v, RemapDevice d, bool m8) {
+    return (m8 ? v.remapM8 : v.remap)[static_cast<int>(d)];
 }
+
+// Was it changed in the app?
+inline bool remap_saved(const AppState& s, RemapDevice d, bool m8) {
+    return remap_usable(remap_of(s.settings, d, m8), m8);
+}
+inline bool remap_saved(const AppState& s, RemapDevice d) { return remap_saved(s, d, s.settings.m8Controls); }
 
 // Is the device one this machine has now?
 inline bool remap_device_here(const AppState& s, RemapDevice d) {
     return d == RemapDevice::KEYBOARD ? s.caps.keyboard : s.caps.padAttached;
 }
 
-// The map that presses the buttons now.
+// The map that presses the buttons, under either CONTROLS…
+inline const ButtonBindings& buttons_in_force(const AppState& s, RemapDevice d, bool m8) {
+    const ButtonRemapState& r = s.buttons;
+    if (r.mode == ButtonRemapState::Mode::TRIAL && r.device == d && r.m8 == m8) return r.draft;
+    return remap_saved(s, d, m8) ? remap_of(s.settings, d, m8) : (m8 ? r.baseM8 : r.base)[static_cast<int>(d)];
+}
+// …and now.
 inline const ButtonBindings& buttons_in_force(const AppState& s, RemapDevice d) {
-    const int i = static_cast<int>(d);
-    if (s.buttons.mode == ButtonRemapState::Mode::TRIAL && s.buttons.device == d) return s.buttons.draft;
-    return remap_saved(s, d) ? s.settings.remap[i] : s.buttons.base[i];
+    return buttons_in_force(s, d, s.settings.m8Controls);
 }
 
 template <class S> void set_status(S& s, std::string message, bool ok) {

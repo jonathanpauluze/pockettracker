@@ -68,24 +68,27 @@ constexpr struct { const char* key; std::string V::* field; } STRINGS[] = {
     {"font", &V::fontName},                 // a UI_FONTS name
 };
 
-// BUTTON REMAP' maps: `"remap": { "keyboard": { "A": ["K"], … } }`, config.json's spelling, a device only
-// where the user changed it.
+// BUTTON REMAP's maps: `"remap": { "keyboard": { "A": ["K"], … } }`, config.json's spelling, a device only
+// where the user changed it. CONTROLS = M8's are under `m8Remap`, by the M8 names.
 constexpr const char* REMAP_KEYS[REMAP_DEVICE_COUNT] = {"keyboard", "gamepad"};
 
-ButtonBindings get_remap(const json& j, const char* device) {
+const char* remap_section(bool m8) { return m8 ? "m8Remap" : "remap"; }
+const char* remap_key(Button b, bool m8) { return m8 ? m8_button_name(b) : button_name(b); }
+
+ButtonBindings get_remap(const json& j, const char* device, bool m8) {
     ButtonBindings out;
-    const auto all = j.find("remap");
+    const auto all = j.find(remap_section(m8));
     if (all == j.end() || !all->is_object()) return out;
     const auto it = all->find(device);
     if (it == all->end() || !it->is_object()) return out;
     for (const Button b : REMAP_ORDER) {
-        const auto names = it->find(button_name(b));
+        const auto names = it->find(remap_key(b, m8));
         if (names == it->end() || !names->is_array()) continue;
         out[b].emplace();
         for (const json& n : *names)
             if (n.is_string()) out[b]->push_back(n.get<std::string>());
     }
-    return remap_usable(out) ? out : ButtonBindings{};
+    return remap_usable(out, m8) ? out : ButtonBindings{};
 }
 
 }  // namespace
@@ -103,7 +106,10 @@ bool load_settings(FileSystem& fs, SettingsValues& values, Theme& theme) {
     for (const auto& s : INTS)    values.*s.field = std::clamp(get_int(j, s.key, values.*s.field), s.lo, s.hi);
     for (const auto& s : STRINGS) values.*s.field = get_string(j, s.key, values.*s.field);
 
-    for (int i = 0; i < REMAP_DEVICE_COUNT; ++i) values.remap[i] = get_remap(j, REMAP_KEYS[i]);
+    for (int i = 0; i < REMAP_DEVICE_COUNT; ++i) {
+        values.remap[i]   = get_remap(j, REMAP_KEYS[i], false);
+        values.remapM8[i] = get_remap(j, REMAP_KEYS[i], true);
+    }
 
     // ⚠️ After the offset, which its fallback reads: an older file is AUTO only if its offset was 0.
     values.midiOffsetAuto = get_bool(j, "midi_offset_auto", values.midiOffsetMs == 0);
@@ -143,8 +149,11 @@ std::string serialize_settings(const SettingsValues& values, const Theme& theme)
     j["visualizer"]           = static_cast<int>(theme.visualizerType);
 
     for (int i = 0; i < REMAP_DEVICE_COUNT; ++i) {
-        if (!remap_usable(values.remap[i])) continue;
-        for (const Button b : REMAP_ORDER) j["remap"][REMAP_KEYS[i]][button_name(b)] = *values.remap[i][b];
+        for (const bool m8 : {false, true}) {
+            const ButtonBindings& map = (m8 ? values.remapM8 : values.remap)[i];
+            if (!remap_usable(map, m8)) continue;
+            for (const Button b : REMAP_ORDER) j[remap_section(m8)][REMAP_KEYS[i]][remap_key(b, m8)] = *map[b];
+        }
     }
 
     j["theme"]    = theme.name;   // for older builds

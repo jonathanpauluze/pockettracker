@@ -66,6 +66,7 @@ struct SettingsValues {
 
     // BUTTON REMAP: a RemapDevice's map as changed in the app, whole; nothing listed = config.json's.
     ButtonBindings remap[REMAP_DEVICE_COUNT];
+    ButtonBindings remapM8[REMAP_DEVICE_COUNT];   // CONTROLS = M8's
 
     // On-screen buttons even with a pad attached. Its own flag: the layout list changes length with
     // a pad, so an index would change meaning.
